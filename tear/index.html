@@ -1,114 +1,146 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>
-<title>상관없이 撕与缝</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>상관없어 · 撕与缝</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&family=Noto+Sans+SC:wght@400;500;700&family=Black+Han+Sans&display=swap">
+<link rel="stylesheet" href="../sheet.css">
+<link rel="stylesheet" href="../series.css">
 <style>
-/* Layout: one poster on a dark wall; a slim control strip under it. Deliberately single (dark) theme. */
+/* No. 03 — TEAR & SEW. Same sheet skeleton as the series, in this poster's own world: the poster is a sheet of
+   paper pinned to a dark wall, lit from above. Paper-white type in the poster's heavy Black Han Sans, one thread-red
+   accent, and the rules are running stitches. Tags and buttons are torn scraps of the same paper. */
 :root {
-  --wall: #141413;          /* the wall the poster hangs on */
-  --wall-2: #1d1c1a;
-  --ink: #ece8e0;           /* text on the wall */
-  --muted: #9a958c;
-  --accent: #b3261e;        /* grip handle / close button */
-  --focus: #e9c46a;
-  --display: "Black Han Sans", "Noto Sans SC", system-ui, sans-serif;
-  --body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --paper: #161514; --ink: #ECE8E0; --ink-2: #9A958C; --vermilion: #D8402F; --line: #D8402F;
+  --cushion: #ECE8E0; --mouth: #161514; --rule: #3A3733;
+  --display: 'Black Han Sans', 'IBM Plex Sans KR', sans-serif;
+  --ar: .6667;
+  --grain: radial-gradient(120% 70% at 30% 0%, rgba(255, 246, 228, .07), transparent 60%),
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='f' x='0' y='0'><feTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='2' seed='5'/><feColorMatrix values='0 0 0 0 .6  0 0 0 0 .57  0 0 0 0 .52  0 0 0 .14 -.035'/></filter><rect width='320' height='320' filter='url(%23f)'/></svg>");
+  --grain-size: auto, 320px 320px;
+  --grain-attach: fixed, scroll;
   color-scheme: dark;
 }
-html, body { height: 100%; }
-body { touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab; }
-[hidden] { display: none !important; }
-body {
-  background: radial-gradient(120% 80% at 50% 0%, var(--wall-2), var(--wall) 70%);
-  background-color: var(--wall);
-  color: var(--ink);
-  font-family: var(--body);
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-.stage {
-  min-height: 100%;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: 18px;
-  padding-block: 20px 28px;
-}
-.poster {
-  position: relative;
-  height: min(78vh, 1080px);
-  aspect-ratio: 2 / 3;
-  max-width: 100%;
-  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .7), 0 4px 14px rgba(0, 0, 0, .45);
-  touch-action: none;
-  overscroll-behavior: contain;
-  -webkit-touch-callout: none;
-  cursor: inherit;
-  user-select: none;
-  -webkit-user-select: none;
-}
-.poster.dragging { cursor: inherit; }
-.poster canvas { display: block; width: 100%; height: 100%; }
-.poster:focus-visible { outline: 3px solid var(--focus); outline-offset: 6px; }
-.loading {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  font-size: 13px; letter-spacing: .08em; color: var(--muted); background: #1e1e1e;
-}
-.bar {
-  width: min(100%, calc(min(78vh, 1080px) * 2 / 3));
-  display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
-}
-.name { font-family: var(--display); font-size: 22px; letter-spacing: .02em; line-height: 1; }
-.hint { flex: 1 1 220px; min-width: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
-.meter { font-variant-numeric: tabular-nums; font-size: 13px; color: var(--muted); min-width: 64px; text-align: right; }
-.btns { display: flex; gap: 8px; }
-button {
-  font: 500 14px/1 var(--body);
-  color: var(--ink);
-  background: transparent;
-  border: 1px solid #4a4743;
-  border-radius: 2px;
-  padding: 10px 16px;
-  min-height: 40px;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-button:hover { border-color: var(--ink); }
-button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-button.sew { border-color: var(--accent); }
-button.sew:hover { background: var(--accent); }
-@media (max-width: 480px) {
-  /* phone: the poster and the controls fit one screen, no scrolling */
-  .stage { gap: 12px; padding-block: 12px 14px; min-height: 100svh; }
-  .poster { height: auto; width: min(100%, calc((100svh - 150px) * 2 / 3)); }
-  .bar { width: min(100%, calc((100svh - 150px) * 2 / 3)); gap: 6px 10px; }
-  .name { font-size: 18px; }
-  .hint { flex-basis: 100%; order: 3; font-size: 12px; margin: 0; }
-  .meter { margin-left: auto; }
-  .btns { order: 2; }
-  button { padding: 9px 12px; font-size: 13px; }
-}
-</style>
+html, body { background-color: var(--paper); }
+body { background-image: var(--grain); background-size: var(--grain-size); background-attachment: var(--grain-attach); }
+html.sg-app .dock { padding-top: 14px; }   /* room for the pin */
+@media (max-width: 900px) { .dock { padding-top: 18px; } .dock { box-shadow: 0 1px 0 var(--rule), 0 14px 22px -14px rgba(0, 0, 0, .9); } }
 
-<main class="stage">
-  <div class="poster" id="poster" tabindex="0" role="img"
-       aria-label="海报《상관없이》：在屏幕任意位置滑动让纸变皱，抚平按钮恢复平整；顺着撕口和裂纹从右往左滑动撕开，从左往右滑动合上。键盘可用左右方向键。">
-    <canvas id="cv"></canvas>
-    <div class="loading" id="loading">纸张载入中…</div>
+/* the title is the poster's own lettering, white as the paper, with a red running stitch under it */
+h1 { font-weight: 400; font-size: clamp(54px, 6.4vw, 84px); letter-spacing: 0; color: var(--ink); padding-bottom: 14px;
+  background: repeating-linear-gradient(90deg, var(--vermilion) 0 12px, transparent 12px 20px) left bottom / 100% 2px no-repeat; width: fit-content; }
+.kicker { color: var(--vermilion); }
+.concept b { color: var(--ink); font-weight: 700; box-shadow: inset 0 -2px 0 var(--vermilion); }
+
+/* rules become stitches: short red dashes with gaps, like thread through paper */
+h2::after { border-top: 0; height: 2px; background: repeating-linear-gradient(90deg, var(--vermilion) 0 9px, transparent 9px 15px); opacity: .85; }
+.credit { border-top: 0; padding-top: 12px; background: repeating-linear-gradient(90deg, var(--rule) 0 9px, transparent 9px 15px) top / 100% 2px no-repeat; }
+.play { border-radius: 2px; border-bottom: 1px solid var(--rule); }
+.play.on { background: rgba(236, 232, 224, .06); }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+
+/* tags are torn scraps of the poster's paper, slightly askew */
+.tag { border: 0; outline: 0; border-radius: 0; color: #1A1918; background: #E4DFD5; transform: rotate(-1.5deg);
+  clip-path: polygon(0 8%, 9% 0, 22% 6%, 38% 0, 55% 7%, 71% 1%, 86% 6%, 100% 0, 98% 52%, 100% 100%, 82% 94%, 64% 100%, 47% 93%, 30% 100%, 13% 94%, 0 100%, 2% 48%); }
+.play:nth-child(even) .tag { transform: rotate(1.2deg); }
+.play.on .tag { background: var(--vermilion); color: #FFF6EE; }
+kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radius: 3px; }
+.try { border-radius: 0; background: #E4DFD5; color: #1A1918; border: 0; font-weight: 700;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .8); }
+.try:hover { background: #F4F0E8; }
+.try:active, .try.on { background: var(--vermilion); color: #FFF6EE; }
+.try:focus-visible, .lang button:focus-visible, .foot-btn:focus-visible { outline-color: var(--ink); }
+
+/* the poster hangs on the wall: no frame line, a real drop shadow and two pins */
+.stage { aspect-ratio: 2 / 3; touch-action: none; overscroll-behavior: contain; -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none; cursor: grab; outline: none; box-shadow: 0 30px 60px -20px rgba(0, 0, 0, .75), 0 4px 14px rgba(0, 0, 0, .5); }
+.stage canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.stage::before { content: ""; position: absolute; z-index: 2; top: -6px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #F07A6A, var(--vermilion) 55%, #7A1E14); box-shadow: 0 3px 4px rgba(0, 0, 0, .6); pointer-events: none; }
+.stage:focus-visible::after { content: ""; position: absolute; inset: -8px; border: 2px dashed var(--ink); pointer-events: none; }
+.stage .load { color: #6B6760; }
+.meter { display: inline-flex; align-items: center; gap: 8px; font: 500 11px var(--mono); letter-spacing: .08em; color: var(--ink-2); }
+.meter b { font-weight: 500; color: var(--vermilion); font-variant-numeric: tabular-nums; min-width: 3.2em; }
+.gauge { position: relative; width: 120px; height: 2px; background: var(--rule); overflow: hidden; }
+.gauge i { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: var(--vermilion); }
+.ctl .meter { flex: 1 1 160px; min-width: 0; }
+.ctl .gauge { flex: 1 1 auto; width: auto; min-width: 60px; height: 3px;
+  background: repeating-linear-gradient(90deg, var(--rule) 0 9px, transparent 9px 13px); }   /* a stitch line that fills red as it tears */
+.dock > .ctl { padding-top: 4px; }
+</style>
+</head>
+<body>
+<div class="page">
+<main class="sheet" id="sheet">
+  <svg class="reg tl" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5"></circle><line x1="1" y1="10" x2="19" y2="10"></line><line x1="10" y1="1" x2="10" y2="19"></line></svg><svg class="reg tr" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5"></circle><line x1="1" y1="10" x2="19" y2="10"></line><line x1="10" y1="1" x2="10" y2="19"></line></svg><svg class="reg bl" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5"></circle><line x1="1" y1="10" x2="19" y2="10"></line><line x1="10" y1="1" x2="10" y2="19"></line></svg><svg class="reg br" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="5"></circle><line x1="1" y1="10" x2="19" y2="10"></line><line x1="10" y1="1" x2="10" y2="19"></line></svg>
+  <div class="side" aria-hidden="true"><span>TORN, AND SEWN BACK — IT IS ALL RIGHT, EITHER WAY</span></div>
+
+  <div class="rule top">
+    <span class="lead"><span lang="ko">상관없어 — 찢고, 다시 꿰매고</span><span lang="zh">상관없어 — 撕开，再缝上</span></span>
+    <span class="meta">
+      <nav class="pager" aria-label="시리즈 · 系列">
+        <button type="button" class="arr" data-step="-1" aria-label="이전 장 · 上一张">←</button><button type="button" data-go="1">01</button><button type="button" data-go="2">02</button><button type="button" data-go="3">03</button><button type="button" class="arr" data-step="1" aria-label="다음 장 · 下一张">→</button>
+      </nav>
+      <span class="no-solo">No. 03 / 03</span>
+      <span class="lang" role="group" aria-label="언어 / 语言">
+        <button type="button" id="lang-ko" data-lang="ko" aria-pressed="true">한국어</button>
+        <button type="button" id="lang-zh" data-lang="zh" aria-pressed="false">中文</button>
+      </span>
+    </span>
   </div>
-  <div class="bar">
-    <span class="name">상관없이</span>
-    <p class="hint" id="hint">在屏幕任意位置朝任意方向滑动，纸会越来越皱，点「抚平」恢复平整。从撕口或裂纹上按下再滑：从右往左撕开，从左往右合上。</p>
-    <span class="meter" id="meter" aria-live="polite">完好</span>
-    <div class="btns">
-      <button type="button" id="btnTear">一把撕开</button>
-      <button type="button" id="btnSew" class="sew">合上</button>
-      <button type="button" id="btnFlat">抚平</button>
+
+  <div class="dock with-ctl">
+  <figure class="stage" id="poster" tabindex="0" role="img"
+       aria-label="포스터 상관없어 · 海报《상관없어》：在海报上任意方向滑动让纸变皱；从撕口或裂纹上从右往左滑动撕开，从左往右滑动合上。键盘可用左右方向键。">
+    <canvas id="cv"></canvas>
+    <div class="load" id="loading">LOADING…</div>
+  </figure>
+  <div class="ctl" role="group" aria-label="포스터 조절 · 海报控制">
+    <span class="meter" id="meterBox"><span class="ctl-k"><span lang="ko">찢김</span><span lang="zh">撕开</span></span><span class="gauge"><i id="gauge"></i></span><b id="meter">0%</b></span>
+    <button class="try" id="btnReset" type="button"><span class="ico" aria-hidden="true">↻</span><span lang="ko">처음으로</span><span lang="zh">全部复原</span></button>
+  </div>
+  </div>
+
+  <section class="info">
+    <header>
+      <p class="kicker">No. 03 — TEAR &amp; SEW</p>
+      <h1>상관없어</h1>
+      <p class="sub"><span lang="ko">찢어져도, 다시 붙여도</span><span lang="zh">撕开也好，缝上也好</span></p>
+    </header>
+    <p class="concept"><span lang="ko">‘상관없어’라는 말은 한 장의 종이처럼 쉽게 구겨지고, 금을 따라 찢어집니다. 하지만 같은 손으로 반대쪽으로 밀면 찢긴 자리는 다시 <b>꿰매어</b> 붙습니다. 구겨진 자국만은 남지만, 그래도 괜찮아요.</span><span lang="zh">“상관없어（没关系）”这句话像一张纸，很容易被揉皱，也会顺着裂纹撕开。可同一只手往反方向推，撕开的地方又会被<b>缝</b>回去。揉过的皱痕会留下来，但那也没关系。</span></p>
+    <div>
+      <h2><span lang="ko">이렇게 놀아요</span><span lang="zh">玩法说明</span></h2>
+      <ul class="plays">
+<li class="play" data-k="crumple">
+  <div class="tag">RUB</div>
+  <div class="txt"><h3><span lang="ko">문질러 구기기</span><span lang="zh">揉皱</span></h3><p><span lang="ko">포스터 위를 아무 방향으로나 문지르면 손이 닿은 자리부터 주름이 번져 종이가 점점 구겨집니다.</span><span lang="zh">在海报上往任意方向来回滑动，褶皱会从手碰到的地方向外扩散，纸越来越皱。</span></p></div>
+</li><li class="play" data-k="tear">
+  <div class="tag">TEAR</div>
+  <div class="txt"><h3><span lang="ko">찢기</span><span lang="zh">撕开</span><span class="keys"><kbd>←</kbd></span></h3><p><span lang="ko">찢긴 자리나 금 위에서 누른 채 오른쪽에서 왼쪽으로 밀면 금을 따라 찢어집니다. 휙 튕기면 끝까지 찢겨요.</span><span lang="zh">在撕口或裂纹上按住，从右往左推，纸就顺着裂纹撕开；快速一甩会直接撕到底。</span></p><div class="tries"><button class="try" id="btnTear" type="button"><span lang="ko">한 번에 찢기</span><span lang="zh">一把撕开</span></button></div></div>
+</li><li class="play" data-k="sew">
+  <div class="tag">SEW</div>
+  <div class="txt"><h3><span lang="ko">꿰매기</span><span lang="zh">缝上</span><span class="keys"><kbd>→</kbd></span></h3><p><span lang="ko">같은 자리에서 왼쪽에서 오른쪽으로 밀면 찢긴 틈이 다시 붙습니다.</span><span lang="zh">在同一处从左往右推，撕开的缝又会合上。</span></p><div class="tries"><button class="try" id="btnSew" type="button"><span lang="ko">다시 붙이기</span><span lang="zh">合上</span></button></div></div>
+</li><li class="play" data-k="flat">
+  <div class="tag">FLATTEN</div>
+  <div class="txt"><h3><span lang="ko">펴기</span><span lang="zh">抚平</span></h3><p><span lang="ko">구김은 저절로 펴지지 않습니다. 누르면 종이가 다시 판판해져요.</span><span lang="zh">褶皱不会自己消失。按一下，纸重新变得平整。</span></p><div class="tries"><button class="try" id="btnFlat" type="button"><span lang="ko">판판하게 펴기</span><span lang="zh">抚平</span></button></div></div>
+</li>
+      </ul>
     </div>
+    <div class="credit">
+      <span><span lang="ko">시리즈 · 상관없어 3부작</span><span lang="zh">系列 · 상관없어 三部曲</span></span>
+      <span><span lang="ko">디자인 · 왕의행</span><span lang="zh">设计 · 王懿行</span></span>
+    </div>
+  </section>
+
+  <div class="rule bottom">
+    <span class="hint"><span lang="ko">문지르면 구겨지고 · ← 찢고 · → 꿰매고 · 그래도 괜찮아요</span><span lang="zh">揉会皱 · ← 撕开 · → 缝上 · 怎样都没关系</span></span>
+    <span class="meter" aria-live="polite"><span lang="ko">찢김</span><span lang="zh">撕开</span> <b id="meterFoot">0%</b></span>
+    <span>INTERACTIVE POSTER SERIES · 2026</span>
   </div>
 </main>
+</div>
 
 <script>
 (function () {
@@ -116,114 +148,101 @@ button.sew:hover { background: var(--accent); }
   const K = META.count, TIPS = META.tips, SEAM = META.seam;
   const poster = document.getElementById('poster');
   const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
-  const meter = document.getElementById('meter');
+  const meter = document.getElementById('meter'), meterFoot = document.getElementById('meterFoot'), gauge = document.getElementById('gauge');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // index where the tear tip has left the sheet; after that the pieces finish opening on their own
   let K_END = TIPS.findIndex(t => t <= -0.02); if (K_END < 0) K_END = K - 1;
 
   // ---- frames ----
   const imgs = new Array(K); let loaded = 0;
   for (let k = 0; k < K; k++) {
     const im = new Image();
-    im.onload = () => { if (++loaded === K) { document.getElementById('loading').hidden = true; draw(); } };
+    im.onload = () => { if (++loaded === K) { document.getElementById('loading').hidden = true; resize(); } };
     im.src = 'frames/f' + String(k).padStart(2, '0') + '.webp';
     imgs[k] = im;
   }
 
-  // ---- geometry helpers ----
-  function tipAt(p) {                       // tear tip (0..1 of width) at a fractional frame index
+  // ---- sheet ↔ poster: the caption row for whatever is happening lights up ----
+  const row = {}; document.querySelectorAll('.play').forEach(li => { row[li.dataset.k] = li; });
+  const offT = {};
+  function lightRow(k, ms) { const li = row[k]; if (!li) return; li.classList.add('on'); clearTimeout(offT[k]); offT[k] = setTimeout(() => li.classList.remove('on'), ms || 700); }
+
+  function tipAt(p) {
     const i = Math.max(0, Math.min(K - 2, Math.floor(p))), f = Math.min(1, Math.max(0, p - i));
     return TIPS[i] * (1 - f) + TIPS[i + 1] * f;
   }
-  function indexForTip(u) {                 // frame whose tip sits under the pointer
-    if (u >= 0.96) return 0;                // at the right edge: fully closed
-    if (u <= 0.03) return K - 1;            // past the left edge: the tear runs out and opens fully
-    for (let k = 0; k < K_END; k++) {
-      if (TIPS[k] >= u && u > TIPS[k + 1]) return k + (TIPS[k] - u) / (TIPS[k] - TIPS[k + 1]);
-    }
-    return K_END;
-  }
-  function seamY(x) {
-    for (let i = 0; i < SEAM.length - 1; i++) {
-      const a = SEAM[i], b = SEAM[i + 1];
-      if (x <= b[0]) { const t = (x - a[0]) / (b[0] - a[0] || 1); return a[1] + (b[1] - a[1]) * t; }
-    }
-    return SEAM[SEAM.length - 1][1];
-  }
 
-  // ---- spring-driven state (fast, decisive, no wobble) ----
-  let pos = 0, vel = 0, target = 0, last = performance.now(), running = false;
+  // ---- spring-driven state ----
+  // One loop does all drawing. Pointer events only change state and ask for a frame, so a 120 Hz touchscreen
+  // no longer paints the poster twice (or more) per screen refresh.
+  let pos = 0, vel = 0, target = 0, last = performance.now(), running = false, want = false;
   function step(now) {
     const dt = Math.min(0.033, (now - last) / 1000); last = now;
     if (reduce) { pos = target; vel = 0; }
-    else {
-      const w0 = 22;                                  // critically damped spring
-      const acc = w0 * w0 * (target - pos) - 2 * w0 * vel;
-      vel += acc * dt; pos += vel * dt;
-    }
+    else { const w0 = 22, acc = w0 * w0 * (target - pos) - 2 * w0 * vel; vel += acc * dt; pos += vel * dt; }
     pos = Math.max(0, Math.min(K - 1, pos));
-    draw();
     const settled = Math.abs(target - pos) < 0.01 && Math.abs(vel) < 0.01;
-    if (!settled) requestAnimationFrame(step); else { pos = target; running = false; draw(); }
+    if (settled) { pos = target; vel = 0; }
+    want = false;
+    draw();
+    if (!settled || want) requestAnimationFrame(step); else running = false;
   }
-  function kick() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } }
-  function setTarget(t) { target = Math.max(0, Math.min(K - 1, t)); kick(); }
+  function kick() { want = true; if (!running) { running = true; last = performance.now(); requestAnimationFrame(step); } }
+  const requestDraw = kick;
+  function setTarget(t) {
+    const nt = Math.max(0, Math.min(K - 1, t));
+    if (nt > target + 0.01) lightRow('tear'); else if (nt < target - 0.01) lightRow('sew');
+    target = nt; warmFrames(pos, nt); kick();
+  }
+  // decode the frames the tear is about to pass through before it gets there, so no frame stalls on decoding
+  const warmed = new Set();
+  function warmFrames(a, b) {
+    if (loaded < K) return;
+    const lo = Math.max(0, Math.floor(Math.min(a, b)) - 1), hi = Math.min(K - 1, Math.ceil(Math.max(a, b)) + 2);
+    for (let k = lo; k <= hi; k++) if (!warmed.has(k) && imgs[k].decode) { warmed.add(k); imgs[k].decode().catch(() => warmed.delete(k)); }
+  }
 
-  // ---- drawing ----
+  let rect = null;                                  // the poster's place on screen, measured once per layout change
+  const R = () => rect || (rect = poster.getBoundingClientRect());
+  addEventListener('scroll', () => { rect = null; }, { passive: true });
   function resize() {
-    const r = poster.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
-    cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); draw();
+    rect = null;
+    const r = R(), d = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d)); draw();
   }
-  // ---- crumpling ----
-  // Swiping in any direction crumples the sheet; the 抚平 button flattens it.
-  // Each "crease event" is centred on the swipe and spreads around it; its direction, length, kinks, ridge or
-  // valley, depth and the distance to the next one are random.
-  // The creases live on their own canvas (50 % grey = flat), laid over the poster in Hard Light.
+
+  // ---- crumpling (unchanged from the original poster) ----
   const WW = 720, WH = 1080;
-  const PAPER = { l: 93 / 4000, t: 137 / 6000, r: 1 - 100 / 4000, b: 1 - 97 / 6000 };   // inside the black frame
+  const PAPER = { l: 93 / 4000, t: 137 / 6000, r: 1 - 100 / 4000, b: 1 - 97 / 6000 };
   const PX0 = WW * PAPER.l, PX1 = WW * PAPER.r, PY0 = WH * PAPER.t, PY1 = WH * PAPER.b;
   const wc = document.createElement('canvas'); wc.width = WW; wc.height = WH;
   const wx = wc.getContext('2d');
-  const LIGHT = Math.atan2(-0.65, -0.55);           // light from the upper left, like the poster's torn edges
-  const MAX_CREASES = 900, CHECK = 80;              // checkpoints keep smoothing back cheap
+  const LIGHT = Math.atan2(-0.65, -0.55);
+  const MAX_CREASES = 900, CHECK = 80;
   let creases = [], drawn = 0, checkpoints = [];
   function blank() { wx.globalCompositeOperation = 'source-over'; wx.fillStyle = 'rgb(128,128,128)'; wx.fillRect(0, 0, WW, WH); }
   function flatten() { creases = []; drawn = 0; checkpoints = []; travel = 0; nextAt = 10; blank(); }
   blank();
   const rnd = (a, b) => a + Math.random() * (b - a);
   function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
-  function powLen(a, b, k) { return a + (b - a) * Math.pow(Math.random(), k); }   // mostly short, now and then long
-  // a kinked line: starts at (x, y), heads along ang, turns a little at each kink
+  function powLen(a, b, k) { return a + (b - a) * Math.pow(Math.random(), k); }
   function polyline(x, y, ang, len, kinks, wobble) {
-    const pts = [[x, y]], n = kinks + 1;
-    let a = ang;
-    for (let i = 0; i < n; i++) {
-      const l = len / n * rnd(0.6, 1.4);
-      x += Math.cos(a) * l; y += Math.sin(a) * l; pts.push([x, y]);
-      a += gauss() * wobble;
-    }
+    const pts = [[x, y]], n = kinks + 1; let a = ang;
+    for (let i = 0; i < n; i++) { const l = len / n * rnd(0.6, 1.4); x += Math.cos(a) * l; y += Math.sin(a) * l; pts.push([x, y]); a += gauss() * wobble; }
     return pts;
   }
-  // taper: strongest at its start (the contact point), dying out toward its far end; otherwise both ends fade
-  function line(pts, depth, w, taper) {
-    return { pts, depth, w, taper: !!taper, ridge: Math.random() < 0.5 ? 1 : -1 };   // ridge or valley: which side catches the light
-  }
-  // Paper pushed at one point buckles around it: folds run outward from the contact point and weaken with
-  // distance, and the sheet around it gives way in smaller creases that lie roughly across those folds.
-  // So every crease event is centred on the swipe, but its creases reach well beyond it (up to ~1/2 the sheet
-  // width for the long folds), deepest at the finger and fading toward their far ends.
+  function line(pts, depth, w, taper) { return { pts, depth, w, taper: !!taper, ridge: Math.random() < 0.5 ? 1 : -1 }; }
   function makeCrease(u, v, swipeDir, n) {
     const depth = Math.min(1, rnd(0.3, 0.55) + n * 0.0015) * rnd(0.6, 1.15);
     const fx = u * WW, fy = v * WH;
     const cl = (x, y) => [Math.min(PX1, Math.max(PX0, x)), Math.min(PY1, Math.max(PY0, y))];
     const contact = () => cl(fx + gauss() * 22, fy + gauss() * 22);
-    const outward = () => Math.random() < 0.35 ? swipeDir + gauss() * 0.7 : Math.random() * Math.PI * 2;   // pushed paper folds ahead of the finger more often
+    const outward = () => Math.random() < 0.35 ? swipeDir + gauss() * 0.7 : Math.random() * Math.PI * 2;
     const r = Math.random(), lines = [];
-    if (r < 0.32) {                                     // a fold running out from the contact point
+    if (r < 0.32) {
       const [x, y] = contact(), len = powLen(90, 380, 1.5);
       lines.push(line(polyline(x, y, outward(), len, Math.floor(rnd(1, 5)), 0.3), depth, rnd(5, 9) + len * 0.035, true));
-    } else if (r < 0.52) {                              // a buckle: 3-6 folds spreading from one point
+    } else if (r < 0.52) {
       const [x, y] = contact(), k = 3 + Math.floor(Math.random() * 4);
       let a = Math.random() * Math.PI * 2;
       for (let i = 0; i < k; i++) {
@@ -231,20 +250,18 @@ button.sew:hover { background: var(--accent); }
         const len = powLen(40, 220, 1.6);
         lines.push(line(polyline(x, y, a, len, Math.floor(rnd(0, 3)), 0.35), depth * rnd(0.5, 0.9), rnd(4, 7) + len * 0.04, true));
       }
-    } else if (r < 0.85) {                              // the ring around it giving way: creases lying across the folds
+    } else if (r < 0.85) {
       const ra = Math.random() * Math.PI * 2, dist = 30 + Math.abs(gauss()) * 170;
       const [x, y] = cl(fx + Math.cos(ra) * dist, fy + Math.sin(ra) * dist);
       const a = ra + Math.PI / 2 + gauss() * 0.6, len = powLen(30, 170, 1.5);
       lines.push(line(polyline(x - Math.cos(a) * len / 2, y - Math.sin(a) * len / 2, a, len, Math.floor(rnd(0, 3)), 0.4),
                       depth * rnd(0.45, 0.85) * Math.exp(-dist / 220), rnd(3, 6) + len * 0.04, false));
-    } else {                                            // a small sharp crease right under the finger
+    } else {
       const [x, y] = contact(), a = Math.random() * Math.PI * 2, len = powLen(15, 70, 2);
       lines.push(line(polyline(x - Math.cos(a) * len / 2, y - Math.sin(a) * len / 2, a, len, Math.floor(rnd(0, 2)), 0.5), depth * rnd(0.6, 1), rnd(3, 5), false));
     }
     return lines;
   }
-  // paint one line: crease, shadow on the side turned from the light, narrower highlight on the side facing it,
-  // everything fading toward both ends
   function paintLine(L) {
     const P = L.pts; let total = 0; const segLen = [];
     for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); segLen.push(l); total += l; }
@@ -270,17 +287,16 @@ button.sew:hover { background: var(--accent); }
     }
   }
   function paintCrease(c) { for (const L of c) paintLine(L); }
-  // bring the crease canvas in line with the crease list: paint new ones, or rewind to a checkpoint and repaint
   function syncCreases() {
     if (drawn > creases.length) {
       const c = Math.floor(creases.length / CHECK);
       checkpoints.length = Math.min(checkpoints.length, c + 1);
-      if (c > 0 && checkpoints[c]) {
-        wx.globalCompositeOperation = 'copy'; wx.drawImage(checkpoints[c], 0, 0); wx.globalCompositeOperation = 'source-over';
-        drawn = c * CHECK;
-      } else { blank(); drawn = 0; checkpoints.length = 0; }
+      if (c > 0 && checkpoints[c]) { wx.globalCompositeOperation = 'copy'; wx.drawImage(checkpoints[c], 0, 0); wx.globalCompositeOperation = 'source-over'; drawn = c * CHECK; }
+      else { blank(); drawn = 0; checkpoints.length = 0; }
     }
+    let budget = 10;                                 // at most ten new creases per frame; the rest follow next frame
     while (drawn < creases.length) {
+      if (budget-- <= 0) { requestDraw(); break; }
       paintCrease(creases[drawn]); drawn++;
       if (drawn % CHECK === 0 && !checkpoints[drawn / CHECK]) {
         const cp = document.createElement('canvas'); cp.width = WW; cp.height = WH;
@@ -288,21 +304,20 @@ button.sew:hover { background: var(--accent); }
       }
     }
   }
-  // one swipe step at poster point (u, v), moving by (du, dv) in poster widths/heights.
-  // Any direction crumples; a new crease event comes every so often (a random distance, so no steady rhythm).
-  // Only the 抚平 button flattens the sheet again.
   let travel = 0, nextAt = 10;
   function rub(u, v, du, dv) {
-    const dx = du * WW, dy = dv * WH, step = Math.hypot(dx, dy);
-    if (!step) return;
-    travel += step;
+    const dx = du * WW, dy = dv * WH, stp = Math.hypot(dx, dy);
+    if (!stp) return;
+    travel += stp;
     const dir = Math.atan2(dy, dx);
+    let added = false;
     while (travel > nextAt && creases.length < MAX_CREASES) {
       travel -= nextAt;
-      creases.push(makeCrease(u, v, dir, creases.length));
-      nextAt = 6 - Math.log(1 - Math.random() * 0.98) * 16;     // random spacing, about 22 px on average
+      creases.push(makeCrease(u, v, dir, creases.length)); added = true;
+      nextAt = 6 - Math.log(1 - Math.random() * 0.98) * 16;
     }
     if (creases.length >= MAX_CREASES) travel = 0;
+    if (added) lightRow('crumple');
   }
   function drawCrumple(W, H) {
     syncCreases();
@@ -321,19 +336,16 @@ button.sew:hover { background: var(--accent); }
     ctx.globalAlpha = 1; ctx.drawImage(imgs[i], 0, 0, W, H);
     if (f > 0.02 && i + 1 < K) { ctx.globalAlpha = f; ctx.drawImage(imgs[i + 1], 0, 0, W, H); ctx.globalAlpha = 1; }
     drawCrumple(W, H);
-    poster.dataset.creases = creases.length;
-    const pct = Math.round(pos / (K - 1) * 100);
-    meter.textContent = pct === 0 ? '完好' : (pct >= 100 ? '撕开' : '撕开 ' + pct + '%');
+    const pct = Math.round(pos / (K - 1) * 100) + '%';
+    if (pct !== lastPct) { lastPct = pct; meter.textContent = pct; meterFoot.textContent = pct; gauge.style.setProperty('--p', pct); }
   }
-  // ---- gestures ----
-  // Anywhere on the screen, any direction: crumples (only the 抚平 button flattens).
-  // Only inside the tear-and-cracks area does the same swipe also tear (leftward) or close (rightward).
-  // The tear area follows the tear and the cracks exactly (a 400 x 600 map of the fully torn poster). A distance
-  // map lets a finger or the mouse be a few screen pixels off a thin crack and still count.
+  let lastPct = '';
+
+  // ---- gestures: on the poster itself (the caption next to it scrolls normally) ----
   const ZONE = {"w": 400, "h": 600, "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAP////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAA/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAD////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAP////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAB/////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAABn////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAH/////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAD//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAP/////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAB//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAH//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAD//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAf//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAP///////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAH7//////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAA////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAH////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAD////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAf////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAD/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAP////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAB/////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAP/////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAB/////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAH/////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAA//////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAD/////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAf/////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAB//////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAP/////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAA//////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAH//////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAA//////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAD//////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAP//////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAD//////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAP//////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAB///////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAH//////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHf//////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAA////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAf///////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAD////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAA/////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAP/////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAB//////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAP/////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAB//////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////////////AAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAA//////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABCAA///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIgAH///////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAoAA///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEgAH///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAD///////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAf///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAD////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAB////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAf////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAf/////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQD/////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAP/////////////////wAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAIA//////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP/////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACB//////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIH//////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgf/////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGB//////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAw///////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACD//////////////////0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYf//////////////////QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABD//////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEP//////////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADf////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////+4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////////////////oAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADv////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////////////////0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8Af/////////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAH/////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////////vwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf////////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/////////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB////////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////////////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///////////////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////////////8AAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////////////gAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/////////////8ABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/////////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///////////+//wCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////GAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABG////////////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/////////////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA////////////98AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf////////////hAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////////////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////////////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD////////////+AAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/////////+//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//////////84AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////334AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///////6AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP///////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///////8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA3///////AAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH///////wAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAf//////+AB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///////wAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///////eAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAf/////+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAD//////AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAA//////wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//////gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAP/////4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD///9//gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB////l/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf///wH/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//6wAP/wAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAP/AAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//gAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//8AAAAfwAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//AAAAAfwAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//8AAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//AAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//gAAAAAP+AAAAAAAAAAAAAAAAAAAAAAAAP/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/4AAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAH/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//gAAAAAAf4AAAAAAAAAAAAAAAAAAAAAAB+wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/8AAAAAAAPgAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//wAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//+AAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//4AAAAAAAH8AAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//+AAAAAAAAP6AAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///AAAAAAAAA/8AAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//4AAAAAAAAA/8AAAAAAAAAAAAAAAAAAA//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///gAAAAAAAAAHwAAAAAAAAAAAAAAAAAAP/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//8AAAAAAAAAAfgAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//+AAAAAAAAAAA/8AAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///gAAAAAAAAAAA/9/AAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf//wAAAAAAAAAAAAe//AAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//4AAAAAAAAAAAAB8z/AAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///AAAAAAAAAAAAAD4BewB4AAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//wAAAAAAAAAAAAAHgA/B/wAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/+AAAAAAAAAAAAAAeAAH/t4AAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//4AAAAAAAAAAAAAB8AALgA4AAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB///AAAAAAAAAAAAAAB4AAAAA4AAAAAAAAG/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP//4MAAAAAAAAAAAAAHgAAAAB4AAAAAAAAf8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA///AQAAAAAAAAAAAAAOAAAAAB4AAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH//gAAAAAAAAAAAAAAA8AAAAAD+QAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//oAAAAAAAAAAAAAAAHwAAAAAB/0AAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/+AAAAAAAAAAAAAAAAfAAAAAAB4AAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//wAAAAAAAAAAAAAAAB8AAAAAAB4AAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/+AAAAAAAAAAAAAAAAHwAAAAAAB4AAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/+AAAAAAAAAAAAAAAAAOAAAAAAADgAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/4AAAAAAAAAAAAAAAAAwAAAAAAAGAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/aAAAAAAAAAAAAAAAAAHAAAAAAAAfAAAB/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/8AAAAAAAAAAAAAAAAAAcAAAAAAAA8AAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAX/gAAAAAAAAAAAAAAAAADwAAAAAAAB4AB/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/wAAAAAAAAAAAAAAAAAAPAAAAAAAADwAP/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4AAAAAAAAAAAAAAAAAAA8AAAAAAAAPgB/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB//gAAAAAAAAAAAAAAAAAAHgAAAAAAAAH///gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/8AAAAAAAAAAAAAAAAAAAfAAAAAAAAAD/8AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//gAAAAAAAAAAAAAAAAAAA4AAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADv/AAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/wAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAHfAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAPoAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAIAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAACAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAABgAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAMAA/x8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAgAB//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAACAAD//wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAYAAHw/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAABAAAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAMAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAwAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+AAAAAAAAAAAAAAAAAAAAAAAABwAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/wAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf+AAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/4AAAAAAAAAAAAAAAAAAAAAAAADAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/+AAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAfgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/wAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/+AAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAGBf+AAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAADgf/wAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAB/F/8AAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAD/4/9gAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAH/+D/wAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAP//w/gAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAA/gAAAAAAAAAAAAAAAAAAAAAAAB//8HwAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAP/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAAAAB//AAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAf8AAAAAAAAAAAAAAAAAAAAAAAPN4AAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAf+AAAAAAAAAAAAAAAAAAAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAA/+AAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAA/+AAAAAAAAAAAAAAAAAAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAB/+AHAAAAAAAAAAAAAAAAAAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAP/B/AD4AAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAH/f/Z/4AAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP////B4zQAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAX9/8AA//AAAAAAAAAAAAABCAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/wABAGAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/wAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAAAAAAAAAAAH/gAAAEAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAP/AAAAIAAAAAAAAAAAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAf4AAAA4AAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAAAAAQAPgAAAAAAAAAAAAAAAAAAAPgAAAAwAAAAAAAAAAA/gAAAAAAAAAAAAAAAAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAA/AAAABwAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAA8AAAABAAAAAAAAAAAfwAAAAAAAAAAAAAAAAAAAAAAAAB34AAAAAAAAAAAAAAAAAAAAH4AAAADAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAH8AAAAAAAAAAAAAAAAAAAAAPgAAAAGYAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAA/gAAAAAQAAAAAAAAD/AAAAAAAAAAAAAAAAAAAAAAAAAQ+AAAAAAAAAAAAAAAAAAAAAD/gAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAAAAAAAAAAADDwAAAAAAAAAAAAAAAAAAAAAH/AAAAAAAAAAAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAP8AAAAAAAAAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAfB4AAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAA0AAAAAAAAAAAAAAAAAAAAAAAAQA8AAAAAAAAAAAAAAAAAAAAAAA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACADwAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAPAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAA/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAA/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAHPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAABw+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAABAAAAAAAAAAA8B8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAdgAAAAAAAAAAIAAAAAAAAAAHAHwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAByAAAAAAAAAAAAAAAAAAAAAA4AfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAIAAAAAAAAAAHAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAABAAAAAAAAAAAYAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAEAAAAAAAAAADAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAQAAAAAAAAAAYAAOAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAABAAAAAAAAAADAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/AAAAAAAAAAAMAAAAAAAAAAYAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJ/wAAAAAAAAAAAgAAAAAAAAADgAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/8AAAAAAAAAAAGAAAAAAAAAAYAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP+AAAAAAAAAAAAQAAAAAAAAAPAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP/gAAAAAAAAAAAHAAAAAAAAAPgAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/4AAAAAAAAAAAHwAAAAAAAAD8AAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH+AAAAAAAAAAAAwAAAAAAAAA+AAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAAAAAAAAAOAAAAAAAAADwAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AAAAAAAAAAABgAAAAAAAAAOAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAEAAAAAAAAAAwAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH8AAAAAAAAAAAAwAAAAAAAAACAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAAAAAAAAAAGAAAAAAAAAAYAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAwAAAAAAAAABgAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAMAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAcAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAEAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAwAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAACAAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAIAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAABgAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAMAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAABgAAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAeAAAAAAAAAAAMAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAABgAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAAAAAAAAAAMAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAgAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD+AAAAAAAAAACAAAAAAAAAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP4AAAAAAAAAAIAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABj4AAAAAAAAAAgAAAAAAAAAcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMDgAAAAAAAAACAAAAAAAAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwGAAAAAAAAAAYAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAMAAAAAAAAABAAAAAAAH/+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAYAYAAAAAAAAAIAAAAAABzDAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgBwAAAAAAAABgAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAHAAAAAAAAAMAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAPAAAAAAAABgAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOAAfAAAAAAAAEAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAB+AAAAAAAAwAAAAAOIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAH4AAAAAAACAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAPgAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAA/AAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAD8AAAAAAAEAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAH8AAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAf8AAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAfwAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAA3gAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAPwQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAf/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAwAAAAB/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAA/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAD+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAP+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAf+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAB/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAD/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAP/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAf+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAA/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAB/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGAAAAAAAAD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAHwAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAA/gAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAB+AAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAMDAAAAAAAAH8AAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAwEAAAAAAAAf4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAA/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMBgAAAAAAAD/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgCAAAAAAAAH+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAH8ACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAf4AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAfwBAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD/4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAP/wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAA//AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH/8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfj4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4P4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAPABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AHwPgAPQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH4AP//AH3wAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAP5/gwLgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAeA//ABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAADwAAQB/gADgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAHAAAABcAAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAeAAAAAAAAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAMAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAYAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPhAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPwIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB/AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAfgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB+AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/gAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"};
   const ZW = ZONE.w, ZH = ZONE.h, zraw = Uint8Array.from(atob(ZONE.b64), ch => ch.charCodeAt(0));
   const zdist = new Float32Array(ZW * ZH);
-  (function () {                                      // two-pass chamfer distance, in map cells
+  (function () {
     const INF = 1e6, D1 = 1, D2 = Math.SQRT2;
     for (let i = 0; i < ZW * ZH; i++) zdist[i] = ((zraw[i >> 3] >> (7 - (i & 7))) & 1) ? 0 : INF;
     for (let y = 0; y < ZH; y++) for (let x = 0; x < ZW; x++) {
@@ -350,78 +362,79 @@ button.sew:hover { background: var(--accent); }
     }
   })();
   function onPaper(u, v) { return u > PAPER.l && u < PAPER.r && v > PAPER.t && v < PAPER.b; }
-  let tolPx = 6;                                      // screen pixels of slack: 6 for a mouse, 12 for a finger
+  let tolPx = 6;
   function inZone(u, v) {
     if (!onPaper(u, v)) return false;
     const i = Math.min(ZH - 1, Math.floor(v * ZH)) * ZW + Math.min(ZW - 1, Math.floor(u * ZW));
-    return zdist[i] * poster.getBoundingClientRect().width / ZW <= tolPx;
+    return zdist[i] * R().width / ZW <= tolPx;
   }
-  const SWIPE_FULL = 0.55;                    // a swipe across 55 % of the poster width (about the tear band) = the whole tear
-  // Crumpling: a swipe anywhere on the screen counts. The tear only moves while the swipe is on the tear itself.
-  // A swipe decides what it is when it starts: started on the tear or a crack -> it can move the tear (and crumples);
-  // started anywhere else -> it only crumples, and passing over a crack along the way changes nothing.
+  const SWIPE_FULL = 0.55;
   let dragging = false, tearMode = false, lastU = 0, lastV = 0, lastT = 0, vx = 0, tore = false;
-  let hoverU = 0.5, hoverV = 0.5;
-  function uv(e) { const r = poster.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
+  let hoverU = 0.5, hoverV = 0.5, over = false;
+  function uv(e) { const r = R(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; }
   const clampU = u => Math.min(PAPER.r, Math.max(PAPER.l, u)), clampV = v => Math.min(PAPER.b, Math.max(PAPER.t, v));
-  function setCursor(u, v) { document.body.style.cursor = dragging ? (tearMode ? 'ew-resize' : 'grabbing') : (inZone(u, v) ? 'ew-resize' : 'grab'); }
-  window.addEventListener('pointerdown', e => {
-    if (e.button > 0 || e.target.closest('button, a, input')) return;   // the buttons stay buttons
+  function setCursor(u, v) { poster.style.cursor = dragging ? (tearMode ? 'ew-resize' : 'grabbing') : (inZone(u, v) ? 'ew-resize' : 'grab'); }
+  poster.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
     tolPx = e.pointerType === 'mouse' ? 6 : 12;
     const [u, v] = uv(e);
     dragging = true; tearMode = inZone(u, v); lastU = u; lastV = v; lastT = e.timeStamp; vx = 0; tore = false;
-    poster.classList.add('dragging'); setCursor(u, v); e.preventDefault();
+    try { poster.setPointerCapture(e.pointerId); } catch (err) {}
+    setCursor(u, v); e.preventDefault(); poster.focus({ preventScroll: true });
   });
-  window.addEventListener('pointermove', e => {
+  poster.addEventListener('pointerenter', () => { over = true; });
+  poster.addEventListener('pointerleave', () => { over = false; });
+  poster.addEventListener('pointermove', e => {
     if (!dragging) tolPx = e.pointerType === 'mouse' ? 6 : 12;
     const [u, v] = uv(e);
     hoverU = u; hoverV = v;
     if (!dragging) { setCursor(u, v); return; }
     const pu = lastU, pv = lastV, du = u - pu, dv = v - pv, dt = Math.max(1, e.timeStamp - lastT);
     lastU = u; lastV = v; lastT = e.timeStamp;
-    rub(clampU(u), clampV(v), du, dv);                            // the whole sheet crumples / smooths
-    if (tearMode && inZone(u, v) && inZone(pu, pv)) {             // only a swipe that began on the tear moves it
+    rub(clampU(u), clampV(v), du, dv);
+    if (tearMode && inZone(u, v) && inZone(pu, pv)) {
       vx = 0.7 * vx + 0.3 * du / dt * 1000; tore = true;
       setTarget(target - du / SWIPE_FULL * (K - 1));
     } else vx = 0;
-    draw();
+    requestDraw();
   });
   const end = () => {
     if (!dragging) return;
-    dragging = false; poster.classList.remove('dragging'); setCursor(lastU, lastV);
-    if (tore && vx < -1.2) setTarget(K - 1);   // a quick flick on the tear finishes the motion
+    dragging = false; setCursor(lastU, lastV);
+    if (tore && vx < -1.2) setTarget(K - 1);
     else if (tore && vx > 1.2) setTarget(0);
     else kick();
   };
-  window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end); window.addEventListener('blur', end);
-  // two-finger horizontal swipe on a trackpad, anywhere on the page
-  window.addEventListener('wheel', e => {
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => poster.addEventListener(ev, end));
+  window.addEventListener('blur', end);
+  // two-finger horizontal swipe on a trackpad, over the poster
+  poster.addEventListener('wheel', e => {
     if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-    const r = poster.getBoundingClientRect(), du = -e.deltaX / r.width;
+    const r = R(), du = -e.deltaX / r.width;
     rub(clampU(hoverU), clampV(hoverV), du, 0);
     tolPx = 6;
     if (inZone(hoverU, hoverV)) setTarget(target - du / SWIPE_FULL * (K - 1));
-    e.preventDefault(); draw();
+    e.preventDefault(); requestDraw();
   }, { passive: false });
-  poster.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') { rub(0.55, 0.62, -0.06, 0); setTarget(Math.ceil(target) + 4); draw(); e.preventDefault(); }
-    if (e.key === 'ArrowRight') { rub(0.55, 0.62, 0.06, 0); setTarget(Math.floor(target) - 4); draw(); e.preventDefault(); }
+  document.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target && /^(BUTTON|INPUT|TEXTAREA|SELECT|A)$/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft') { rub(0.55, 0.62, -0.06, 0); setTarget(Math.ceil(target) + 4); e.preventDefault(); }
+    if (e.key === 'ArrowRight') { rub(0.55, 0.62, 0.06, 0); setTarget(Math.floor(target) - 4); e.preventDefault(); }
   });
   document.getElementById('btnTear').addEventListener('click', () => setTarget(K - 1));
   document.getElementById('btnSew').addEventListener('click', () => setTarget(0));
-  document.getElementById('btnFlat').addEventListener('click', () => { flatten(); draw(); });
-  window.addEventListener('resize', resize);
+  document.getElementById('btnFlat').addEventListener('click', () => { flatten(); requestDraw(); lightRow('flat', 900); });
+  // start over: sew the tear shut and smooth every crease
+  document.getElementById('btnReset').addEventListener('click', () => { setTarget(0); flatten(); requestDraw(); lightRow('flat', 900); });
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(poster); else window.addEventListener('resize', resize);
   resize();
+
+  function setLang(l) { window.sgApplyLang(l); try { localStorage.setItem('sg-lang', l); } catch (e) {} window.sgShareLang(l); }
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 })();
 </script>
-
-<a href="../" class="psite-back" aria-label="返回全部海报">← 全部海报</a>
-<style>
-.psite-back{position:fixed;z-index:2147483000;top:max(10px,env(safe-area-inset-top,0px));left:max(12px,env(safe-area-inset-left,0px));
-  padding:6px 11px;border-radius:999px;font:500 12px/1.2 -apple-system,"PingFang SC","Noto Sans SC","Noto Sans KR",sans-serif;letter-spacing:.06em;
-  color:#fff;background:rgba(20,19,18,.55);text-decoration:none;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  opacity:.75;transition:opacity .2s;touch-action:manipulation}
-.psite-back:hover,.psite-back:focus-visible{opacity:1}
-.psite-back:focus-visible{outline:2px solid #fff;outline-offset:2px}
-</style>
-</body></html>
+<script src="../series.js" data-no="3"></script>
+<script>(function () { var s = null; try { s = localStorage.getItem('sg-lang'); } catch (e) {} window.sgApplyLang(s === 'zh' ? 'zh' : 'ko'); })();</script>
+</body>
+</html>
