@@ -165,14 +165,17 @@ html[data-lang="zh"] .cover[data-t] .plate .t { font-family: 'Noto Sans SC', san
       cur = to; show(to);
       return wait(first ? 380 : (reduce ? 60 : 200));
     }).then(function () {
-      if (reduce) return anim(cover, [{ opacity: 1 }, { opacity: 0 }], { duration: 200 });
+      // fill: 'forwards' keeps the blank where it ended (off-screen / transparent) until it is hidden below —
+      // without it the blank snaps back over the page for the last ~100 ms while the poster's own ease-in finishes
+      if (reduce) return anim(cover, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' });
       frames[to].classList.add('moving');
       return Promise.all([
-        anim(cover, [{ transform: home }, { transform: off(-dir) }], { duration: D + 60, easing: E }),
+        anim(cover, [{ transform: home }, { transform: off(-dir) }], { duration: D + 60, easing: E, fill: 'forwards' }),
         anim(frames[to], [{ transform: 'translate3d(' + (dir * 3) + '%,0,0) scale(.985)' }, { transform: 'none' }], { duration: D + 160, easing: 'cubic-bezier(.2,.8,.2,1)' })
       ]);
     }).then(function () {
       cover.classList.remove('busy'); frames[to].classList.remove('moving');
+      cover.getAnimations().forEach(function (a) { a.cancel(); });   // hidden first, then drop the held end state
       busy = false;
       try { frames[to].focus(); } catch (e) {}
       // warm up the neighbours once the visible sheet has settled
