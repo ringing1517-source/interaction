@@ -608,7 +608,9 @@ class Component extends DCLogic {
       st.lastIn = performance.now();
       st.hold = false; st.pressM = 0;
       if (held > 350 && st.awake && st.base >= 1) {             // 꾹 눌렀다 놓으면: 세 입이 한꺼번에 ‘상관없어’를 터뜨린다
-        speak(1); later(60, function () { speak(2); }); later(120, function () { speak(3); });
+        var pw = 1.35 + 0.65 * Math.min(1, (held - 350) / 900);   // 오래 모을수록 세게: 1.35 → 2
+        speak(1, pw); later(60, function () { speak(2, pw); }); later(120, function () { speak(3, pw); });
+        ripple(st.tx, st.ty, true);
       } else if (pm) speak(pm);                                 // 입을 짧게 톡: 그 입만 말한다
       else if (st.f > 0.45) for (var n = 0; n < 3; n++) wobble(n, true, 60 + n * 90);
       emit('release');
@@ -618,15 +620,16 @@ class Component extends DCLogic {
     svg.addEventListener('pointermove', onMove); svg.addEventListener('pointerdown', onDown);
     svg.addEventListener('pointerup', onUp); svg.addEventListener('pointercancel', onLeave); svg.addEventListener('pointerleave', onLeave);
 
-    function burst(x, y) {
-      var cols = [pal.letter, pal.lip, pal.cush, pal.spk1, pal.line, pal.mis], R = function (a, b) { return a + Math.random() * (b - a); };
-      for (var n = 0; n < 14; n++) {
-        var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'), w = R(4, 9), h = Math.random() < 0.5 ? R(10, 20) : w;
+    function burst(x, y, pw) {
+      pw = pw || 1;
+      var cols = [pal.letter, pal.lip, pal.cush, pal.spk1, pal.line, pal.mis], R = function (a, b) { return a + Math.random() * (b - a); }, zs = 1 + 0.3 * (pw - 1);
+      for (var n = 0, N0 = Math.round(14 * (1 + 0.6 * (pw - 1))); n < N0; n++) {
+        var r = document.createElementNS('http://www.w3.org/2000/svg', 'rect'), w = R(4, 9) * zs, h = Math.random() < 0.5 ? R(10, 20) * zs : w;
         r.setAttribute('class', 'sg-cf'); r.setAttribute('x', (x - w / 2).toFixed(1)); r.setAttribute('y', (y - h / 2).toFixed(1));
         r.setAttribute('width', w.toFixed(1)); r.setAttribute('height', h.toFixed(1)); r.setAttribute('rx', h === w && Math.random() < 0.5 ? w / 2 : 1.5);
         r.setAttribute('fill', cols[Math.floor(Math.random() * cols.length)]);
         conf.appendChild(r);
-        var vx = R(-150, 150), up = R(-130, -40), fall = R(120, 280), rot = R(-540, 540), d = R(1000, 1600);
+        var vx = R(-150, 150) * pw, up = R(-130, -40) * pw, fall = R(120, 280) * (0.6 + 0.4 * pw), rot = R(-540, 540) * pw, d = R(1000, 1600) * (0.85 + 0.15 * pw);
         var a = r.animate([
           { transform: 'translate(0px,0px) rotate(0deg) scale(.3)', opacity: 1, easing: 'cubic-bezier(.2,.75,.45,1)' },
           { transform: 'translate(' + (vx * 0.45).toFixed(0) + 'px,' + up.toFixed(0) + 'px) rotate(' + (rot * 0.4).toFixed(0) + 'deg) scale(1)', opacity: 1, offset: 0.3, easing: 'cubic-bezier(.55,0,.85,.55)' },
@@ -635,14 +638,15 @@ class Component extends DCLogic {
         a.onfinish = (function (el) { return function () { if (el.parentNode) el.parentNode.removeChild(el); }; })(r);
       }
     }
-    function spray(x, y) {                           // 튀어나올 때 입가에 튀는 작은 부스러기
+    function spray(x, y, pw) {                       // 튀어나올 때 입가에 튀는 작은 부스러기
+      pw = pw || 1;
       var cols = [pal.letter, pal.lip, pal.mis, pal.spk2], R = function (a, b) { return a + Math.random() * (b - a); };
-      for (var n = 0; n < 7; n++) {
+      for (var n = 0, N0 = Math.round(7 * pw); n < N0; n++) {
         var r = document.createElementNS('http://www.w3.org/2000/svg', 'circle'), rr = R(1.8, 4);
         r.setAttribute('class', 'sg-cf'); r.setAttribute('cx', x.toFixed(1)); r.setAttribute('cy', y.toFixed(1)); r.setAttribute('r', rr.toFixed(1));
         r.setAttribute('fill', cols[Math.floor(Math.random() * cols.length)]);
         conf.appendChild(r);
-        var vx = R(-60, 60), up = R(-70, -25), fall = R(20, 60);
+        var vx = R(-60, 60) * pw, up = R(-70, -25) * pw, fall = R(20, 60);
         var a = r.animate([
           { transform: 'translate(0px,0px) scale(.4)', opacity: 1, easing: 'cubic-bezier(.2,.8,.4,1)' },
           { transform: 'translate(' + (vx * .6).toFixed(0) + 'px,' + up.toFixed(0) + 'px) scale(1)', opacity: 1, offset: .45, easing: 'cubic-bezier(.5,0,.8,.5)' },
@@ -687,7 +691,8 @@ class Component extends DCLogic {
     }
     // 다 말한 뒤: 끝 상태(제자리)로 멈춰 있는 움직임을 걷어 낸다 — 그래야 꾹 누를 때의 떨림이 다시 보인다
     function settle(m) { mouthEls(m).forEach(function (el) { el.getAnimations().forEach(function (a) { if (a.playState === 'finished') a.cancel(); }); }); }
-    function speak(m) {
+    function speak(m, pw) {                          // pw: 힘 (보통 1, 꾹 눌렀다 놓으면 최대 2 — 더 크게 터지고 더 높이 튄다)
+      pw = pw || 1;
       if (busy[m] || !st.awake || st.base < 1) return;
       busy[m] = true;
       var TM = mt[m] = [], L = function (ms, fn) { var t = later(ms, fn); TM.push(t); return t; };
@@ -698,7 +703,7 @@ class Component extends DCLogic {
         L(1100, function () { busy[m] = false; });
         return;
       }
-      var step = m === 3 ? 330 : 260, DUR = 1300, STEP = m === 3 ? 380 : 330, POP = 880, JUMP = m === 3 ? 16 : 26;
+      var step = m === 3 ? 330 : 260, DUR = 1300, STEP = m === 3 ? 380 : 330, POP = 880, JUMP = (m === 3 ? 16 : 26) * (1 + 0.9 * (pw - 1)), P1 = pw - 1;
       st.speak = 0.1;
       var off = S.map(function (g, k) {
         var sy = D.syl[m][k], bh = 0;
@@ -707,20 +712,20 @@ class Component extends DCLogic {
       });
       function H(kf, o) { anim(hole, kf, o); lipJ(m - 1, kf, o, 0.4); }
       // ── 1막: 누르자마자 터지기 — 입이 ‘팡’ 벌어지며 제자리의 음절이 살짝 부풀었다 곧장 색종이로 터진다
-      var GAP = 80, BURST = 460, OPEN = 4 * GAP + BURST;
-      H([{ transform: 'scale(1)', easing: 'cubic-bezier(.2,1.4,.4,1)' }, { transform: 'scale(1.16,1.3)', offset: .35 }, { transform: 'scale(1.04,1.08)', offset: .7 }, { transform: 'scale(1)' }],
+      var GAP = Math.round(80 / pw), BURST = 460, OPEN = 4 * GAP + BURST;
+      H([{ transform: 'scale(1)', easing: 'cubic-bezier(.2,1.4,.4,1)' }, { transform: 'scale(' + (1.16 + 0.16 * P1).toFixed(2) + ',' + (1.3 + 0.25 * P1).toFixed(2) + ')', offset: .35 }, { transform: 'scale(1.04,1.08)', offset: .7 }, { transform: 'scale(1)' }],
         { duration: OPEN, fill: 'forwards' });
       for (kk = 0; kk < 4; kk++) (function (kk) {
         var g = S[kk], sy = D.syl[m][kk];
         L(kk * GAP, function () {
           anim(g, [
             { transform: 'translate(0px,0px) scale(1)', opacity: 1, easing: 'cubic-bezier(.3,1.5,.5,1)' },
-            { transform: 'translate(0px,0px) scale(1.22)', opacity: 1, offset: 0.5, easing: 'ease-in' },
-            { transform: 'translate(0px,0px) scale(1.55)', opacity: 0, offset: 0.72 },
-            { transform: 'translate(0px,0px) scale(1.55)', opacity: 0 }
+            { transform: 'translate(0px,0px) scale(' + (1.22 + 0.3 * P1).toFixed(2) + ')', opacity: 1, offset: 0.5, easing: 'ease-in' },
+            { transform: 'translate(0px,0px) scale(' + (1.55 + 0.75 * P1).toFixed(2) + ')', opacity: 0, offset: 0.72 },
+            { transform: 'translate(0px,0px) scale(' + (1.55 + 0.75 * P1).toFixed(2) + ')', opacity: 0 }
           ], { duration: BURST, fill: 'forwards' });
         });
-        L(kk * GAP + Math.round(0.6 * BURST), function () { burst(sy.x, sy.y); });
+        L(kk * GAP + Math.round(0.6 * BURST), function () { burst(sy.x, sy.y, pw); });
       })(kk);
       // ── 2막: 다시 나타나기 — 빈 입이 꽉 조였다 ‘퐁’ 열릴 때마다 음절이 비집고 나와 튀어 올랐다 제자리에 앉는다
       var R0 = OPEN + 380;
@@ -753,7 +758,7 @@ class Component extends DCLogic {
             { transform: 'translate(0px,0px) scale(1,1)', opacity: 1 }
           ], { duration: POP, fill: 'forwards' });
         });
-        L(t0 + Math.round(.3 * POP), function () { spray(mo.cx, mo.cy - mo.ry * .4); });
+        L(t0 + Math.round(.3 * POP), function () { spray(mo.cx, mo.cy - mo.ry * .4, pw); });
       })(kk);
       var end = R0 + 240 + 3 * STEP + POP;
       L(R0 + 240 + 4 * STEP, function () {
