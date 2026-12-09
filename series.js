@@ -19,9 +19,9 @@
   // The switcher everyone can find: side tabs (wide screens) / bottom bar (phones), and a "next sheet" card after
   // the caption. Built here once so all three sheets get exactly the same object, in their own inks.
   var T = [
-    { ko: '안아 주는 글자', zh: '会拥抱的字' },
-    { ko: '부서져 쌓이는 말', zh: '碎落成滩的话' },
-    { ko: '찢고, 다시 꿰매고', zh: '撕开，再缝上' }
+    { ko: '편애', zh: '偏爱' },
+    { ko: '바스러진 기대', zh: '碎掉的期待' },
+    { ko: '꿰매도', zh: '即使缝上' }
   ];
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
   function title(n) { return '<span lang="ko">' + esc(T[n - 1].ko) + '</span><span lang="zh">' + esc(T[n - 1].zh) + '</span>'; }

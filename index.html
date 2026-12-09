@@ -70,9 +70,9 @@ html[data-lang="zh"] .cover[data-t] .plate .t { font-family: 'Noto Sans SC', san
 </head>
 <body>
 <div class="deck" id="deck">
-  <iframe title="No. 01 상관없어 — 괜찮아, 어떤 모습이든" data-src="pop/"></iframe>
-  <iframe title="No. 02 상관없어 — 부서져 쌓이는 말" data-src="fractures/"></iframe>
-  <iframe title="No. 03 상관없어 — 찢고, 다시 꿰매고" data-src="tear/"></iframe>
+  <iframe title="No. 01 상관없어 — 편애" data-src="pop/"></iframe>
+  <iframe title="No. 02 상관없어 — 바스러진 기대" data-src="fractures/"></iframe>
+  <iframe title="No. 03 상관없어 — 꿰매도" data-src="tear/"></iframe>
 </div>
 <div class="cover" id="cover" aria-hidden="true">
   <svg class="reg tl" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"></circle><line x1="1" y1="10" x2="19" y2="10"></line><line x1="10" y1="1" x2="10" y2="19"></line></svg><svg class="reg tr" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"></circle><line x1="1" y1="10" x2="19" y2="10"></line><line x1="10" y1="1" x2="10" y2="19"></line></svg><svg class="reg bl" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"></circle><line x1="1" y1="10" x2="19" y2="10"></line><line x1="10" y1="1" x2="10" y2="19"></line></svg><svg class="reg br" viewBox="0 0 20 20"><circle cx="10" cy="10" r="5"></circle><line x1="1" y1="10" x2="19" y2="10"></line><line x1="10" y1="1" x2="10" y2="19"></line></svg>
@@ -94,9 +94,9 @@ html[data-lang="zh"] .cover[data-t] .plate .t { font-family: 'Noto Sans SC', san
   var bars = [].slice.call(document.querySelectorAll('.plate .bar i'));
   var reduce = false; try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   var TITLES = [
-    { ko: ['괜찮아, 어떤 모습이든', '안아 주는 글자'], zh: ['没关系，无论你是什么样子', '会拥抱的字'] },
-    { ko: ['부서져 쌓이는 말', '무관심의 해변'], zh: ['碎落成滩的话', '冷漠的尸体滩'] },
-    { ko: ['찢고, 다시 꿰매고', '그래도 괜찮아요'], zh: ['撕开，再缝上', '怎样都没关系'] }
+    { ko: ['편애', '뜨거운 편애 · 너라면, 뭐든 상관없어'], zh: ['偏爱', '热情偏爱 · 只要是你的话，都可以'] },
+    { ko: ['바스러진 기대', '실망 · 기대를 조금씩 내려놓는 마음'], zh: ['碎掉的期待', '失望 · 一点点放下期待的心情'] },
+    { ko: ['꿰매도', '결별 · 꿰매도 처음으로 돌아갈 수 없다'], zh: ['即使缝上', '决裂 · 即使缝上，也回不到当初'] }
   ];
   var lang = 'ko';
   try { if (localStorage.getItem('sg-lang') === 'zh') lang = 'zh'; } catch (e) {}

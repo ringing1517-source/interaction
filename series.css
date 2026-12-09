@@ -139,3 +139,6 @@ html.sg-app .info > .rule.bottom { display: flex; flex-wrap: wrap; gap: 10px 16p
   .dock { position: relative; box-shadow: none; }
   .dock > .stage { width: min(100%, calc(80vh * var(--ar, 1))); }
 }
+
+/* poster names and captions: Korean wraps between words, never inside one */
+.info h1, .info .sub, .info .concept, .info .kicker { word-break: keep-all; }
