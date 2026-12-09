@@ -484,7 +484,7 @@ class Component extends DCLogic {
       }
       st.agit *= Math.exp(-dt / 0.7);
       if (!st.lastIn) { st.lastIn = now; st.lastAuto = now - 11000; }
-      if (!reduce && st.awake && st.base >= 1 && now - st.lastIn > 8000 && now - st.lastAuto > 11000) {   // 혼잣말: 세 입이 차례로
+      if (!reduce && st.awake && !st.hold && st.base >= 1 && now - st.lastIn > 8000 && now - st.lastAuto > 11000) {   // 혼잣말: 세 입이 차례로
         st.lastAuto = now; st.nextAuto = 3; emit('idle');
         speak(1);
         later(2600, function () { if (performance.now() - st.lastIn > 8000) speak(2); });
@@ -593,14 +593,15 @@ class Component extends DCLogic {
       later(3200, function () { st.calm = 0; });
     }
     function startHold(x, y) { if (st.hold || !st.awake) return; st.hold = true; st.holdT = performance.now(); ripple(x, y); emit('hold'); }
-    function onDown(e) { onMove(e); if (!st.awake) { wake(st.tx, st.ty); return; } startHold(st.tx, st.ty); try { svg.setPointerCapture(e.pointerId); } catch (err) {} }
+    function onDown(e) { onMove(e); if (!st.awake) { wake(st.tx, st.ty); return; } startHold(st.tx, st.ty); st.pressM = 0; try { svg.setPointerCapture(e.pointerId); } catch (err) {} }
     function letGo() {
       if (!st.hold) return;
-      var held = performance.now() - st.holdT;
-      st.hold = false;
+      var held = performance.now() - st.holdT, pm = st.pressM || 0;
+      st.hold = false; st.pressM = 0;
       if (held > 350 && st.awake && st.base >= 1) {             // 꾹 눌렀다 놓으면: 세 입이 한꺼번에 ‘상관없어’를 터뜨린다
         speak(1); later(110, function () { speak(2); }); later(220, function () { speak(3); });
-      } else if (st.f > 0.45) for (var n = 0; n < 3; n++) wobble(n, true, 60 + n * 90);
+      } else if (pm) speak(pm);                                 // 입을 짧게 톡: 그 입만 말한다
+      else if (st.f > 0.45) for (var n = 0; n < 3; n++) wobble(n, true, 60 + n * 90);
       emit('release');
     }
     function onUp(e) { letGo(); if (e.pointerType === 'touch' && st.here) { st.here = false; emit('near', false); } }
@@ -745,7 +746,10 @@ class Component extends DCLogic {
     }
     hits.forEach(function (el) {
       var m = +el.getAttribute('data-m');
-      el.addEventListener('pointerdown', function (e) { e.stopPropagation(); onMove(e); if (!st.awake) { wake(st.tx, st.ty); return; } speak(m); });
+      el.addEventListener('pointerdown', function (e) {   // 입을 눌러도 바로 터지지 않는다: 짧게 톡 → 놓을 때 그 입이 말하고, 꾹 → 놓을 때 셋이 함께 터진다
+        e.stopPropagation(); onMove(e); if (!st.awake) { wake(st.tx, st.ty); return; }
+        startHold(st.tx, st.ty); st.pressM = m; try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+      });
       el.addEventListener('pointerenter', function () { st.over = true; wobble(m - 1, false); emit('hover', m); });
       el.addEventListener('pointerleave', function () { st.over = false; });
       el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!st.awake) wake(); else speak(m); } });
