@@ -539,12 +539,15 @@ class Component extends DCLogic {
       if (st.sk > 0.003 || st.skOn) {
         var se = st.sk * st.sk * (3 - 2 * st.sk), amp = reduce ? 0 : (st.hold ? 0.6 + 2.6 * se : 2 * se);
         for (var hm = 1; hm <= 3; hm++) {
-          var smo = D.mouths[hm - 1], ssc = (1 - 0.3 * se).toFixed(3);
+          var ssc = (1 - 0.3 * se).toFixed(3);
           for (var hk2 = 0; hk2 < 4; hk2++) {
-            var sg = syl[hm][hk2], sy = D.syl[hm][hk2], ph = now * 0.001 * (38 + hk2 * 7 + hm * 5);
+            var sg = syl[hm][hk2], ph = now * 0.001 * (38 + hk2 * 7 + hm * 5);
             if (st.sk <= 0.003) { sg.removeAttribute('transform'); continue; }
+            // 제자리에서: 글자마다 자기 한가운데를 중심으로 작아진다 (.sg-syl의 기준점은 글자 밑변 가운데라, 높이의 절반만큼 올려 잡는다)
+            if (sg._hh == null) { try { sg._hh = +(sg.getBBox().height / 2).toFixed(1); } catch (err) { sg._hh = 0; } }
+            var hh = sg._hh;
             var jx = (amp * Math.sin(ph + hk2 * 1.9 + hm)).toFixed(2), jy = (amp * Math.cos(ph * 1.13 + hk2 * 2.7)).toFixed(2), jr = (amp * 1.6 * Math.sin(ph * 0.87 + hm * 2.1 + hk2)).toFixed(2);
-            sg.setAttribute('transform', 'translate(' + jx + ' ' + jy + ') translate(' + smo.cx + ' ' + smo.cy + ') scale(' + ssc + ') translate(' + (-smo.cx) + ' ' + (-smo.cy) + ') rotate(' + jr + ' ' + sy.x + ' ' + sy.y + ')');
+            sg.setAttribute('transform', 'translate(' + jx + ' ' + (jy - hh).toFixed(2) + ') scale(' + ssc + ') rotate(' + jr + ') translate(0 ' + hh + ')');
           }
         }
         st.skOn = st.sk > 0.003;
