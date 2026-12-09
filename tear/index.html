@@ -754,8 +754,8 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
   window.addEventListener('resize', () => { if (hint.classList.contains('on')) placeHint(); });
   showHint(1200);
 
-  // start over (button · footer · R key): sew the tear shut, smooth every crease, and show the starting hint again
-  function resetAll() { setTarget(0); heal(); lightRow('flat', 900); torn = false; showHint(1400); }
+  // sew up (button · footer · R key): sew the tear shut and close every rip; the starting hint is only for the very first tear
+  function resetAll() { setTarget(0); heal(); lightRow('flat', 900); }
   document.getElementById('btnReset').addEventListener('click', resetAll);
   document.getElementById('reset-foot').addEventListener('click', resetAll);
   document.addEventListener('keydown', e => {
@@ -770,7 +770,7 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
     flatten(); closing = []; scarred = false; seamScarred = false; openMin = TIPS[0];
     sx.globalCompositeOperation = 'source-over'; sx.fillStyle = 'rgb(128,128,128)'; sx.fillRect(0, 0, WW, WH);
     ssx.globalCompositeOperation = 'source-over'; ssx.fillStyle = 'rgb(128,128,128)'; ssx.fillRect(0, 0, WW, WH);
-    torn = false; hideHint(); draw();
+    hideHint(); draw();
   }
   function freshPoster() {
     if (swapping || loaded < K) return;
