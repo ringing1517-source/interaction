@@ -93,6 +93,13 @@ h1, .pulse { --breath: 0; --beat: 0; }
 .ctl .state b { font: 700 12px var(--sans); letter-spacing: 0; color: var(--vermilion); }
 .ctl-k { font-family: var(--sans); letter-spacing: 0; font-size: 12px; }
 .ctl .state .s-on { display: none; } .ctl .state.awake .s-on { display: inline; } .ctl .state.awake .s-off { display: none; }
+/* how much it has come to favour you: a running stitch that fills with vermilion, the same gauge as No. 03 */
+.ctl .love { flex: 1 1 140px; min-width: 0; display: inline-flex; align-items: center; gap: 8px; }
+.ctl .love .gauge { position: relative; flex: 1 1 auto; min-width: 50px; height: 3px; overflow: hidden;
+  background: repeating-linear-gradient(90deg, var(--rule) 0 9px, transparent 9px 13px); }
+.ctl .love .gauge i { position: absolute; inset: 0 auto 0 0; width: var(--p, 0%); background: var(--vermilion); transition: width .6s ease-out; }
+.ctl .love b { font: 500 11px var(--mono); color: var(--vermilion); min-width: 3.2em; font-variant-numeric: tabular-nums; }
+.ctl .love.off { opacity: .4; }
 @keyframes sg-ctl-breath { from { transform: scale(.8); } to { transform: scale(1.25); } }
 @media (min-width: 901px) {
   .dock.with-ctl { display: flex; flex-direction: column; align-items: center; gap: 22px; align-self: start;
@@ -183,6 +190,7 @@ kbd { font: 500 11px var(--mono); min-width: 22px; padding: 1px 6px; text-align:
   </figure>
   <div class="ctl" role="group" aria-label="포스터 조절 · 海报控制">
     <span class="state" id="ctlState" aria-live="polite"><i aria-hidden="true"></i><span class="ctl-k"><span lang="ko">상태</span><span lang="zh">状态</span></span><b><span class="s-off"><span lang="ko">잠든 중</span><span lang="zh">睡着</span></span><span class="s-on"><span lang="ko">깨어 있음</span><span lang="zh">醒着</span></span></b></span>
+    <span class="love off" id="ctlLove" aria-live="off"><span class="ctl-k"><span lang="ko">편애</span><span lang="zh">偏爱</span></span><span class="gauge"><i id="loveBar"></i></span><b id="lovePct">0%</b></span>
     <button class="try" id="poster-reset" type="button" disabled><span class="ico" aria-hidden="true">↻</span><span lang="ko">처음으로</span><span lang="zh">全部复原</span><kbd class="rk">R</kbd></button>
   </div>
   </div>
@@ -203,6 +211,9 @@ kbd { font: 500 11px var(--mono); min-width: 22px; padding: 1px 6px; text-align:
 </li><li class="play" data-k="breath">
   <div class="tag"><b class="pulse" aria-hidden="true"></b>BREATH</div>
   <div class="txt"><h3><span lang="ko">숨 쉬는 글자</span><span lang="zh">会呼吸的字</span></h3><p><span lang="ko">가만히 보고 있으면 주홍 글자가 5초에 한 번 천천히 들이쉬고 내쉬며 도톰해졌다 가늘어집니다. 이 페이지의 제목도 같이 숨 쉬어요.</span><span lang="zh">静静看着，朱红的字大约每 5 秒慢慢吸气、呼气一次，笔画随之变粗又变细。这一页的标题也跟着一起呼吸。</span></p></div>
+</li><li class="play" data-k="love">
+  <div class="tag">LOVE</div>
+  <div class="txt"><h3><span lang="ko">쌓이는 편애</span><span lang="zh">越玩越偏爱</span></h3><p><span lang="ko">깨어 있는 시간과 놀아 준 만큼 편애가 쌓입니다. 쌓일수록 주홍은 더 짙고 선명해지고, 처음엔 두근두근 들쭉날쭉하던 심장이 점점 고르고 차분하게 뜁니다. 포스터 아래 ‘편애’ 눈금으로 볼 수 있고, 다시 재우면 처음으로 돌아가요.</span><span lang="zh">醒着的时间越久、陪它玩得越多，偏爱就越积越多。朱红越来越浓、越来越鲜，起初忽快忽慢的心跳也慢慢变得平稳。海报下方的“偏爱”刻度会显示出来，让它再睡就会归零。</span></p></div>
 </li><li class="play" data-k="near">
   <div class="tag"><b class="pulse" aria-hidden="true"></b>BEAT</div>
   <div class="txt"><h3><span lang="ko">다가가기</span><span lang="zh">靠近</span></h3><p><span lang="ko">포인터를 포스터 위로 가져가면 그 둘레의 글자가 ‘두-근’ 하고 심장처럼 뜁니다. 입 위에서는 조금 빨라지고, 꾹 누르면 더 빨라져요.</span><span lang="zh">把指针移到海报上，指针周围的字会像心脏一样“扑通、扑通”地跳；停在嘴巴上时稍快，按住时更快。</span></p></div>
@@ -396,6 +407,7 @@ class Component extends DCLogic {
     function setPalette(key) {
       pal = PALS[key] || PALS.hanji;
       ['bg', 'cush', 'fillc', 'line', 'letter', 'lip', 'mouth', 'ink', 'spk1', 'spk2'].forEach(function (n) { svg.style.setProperty('--' + n, pal[n]); });
+      if (typeof st !== 'undefined') st.lq = -1;
       if (!WEB) {
         svg.querySelector('.sg-pl').style.display = pal.dark ? 'none' : '';
         svg.querySelector('.sg-pd').style.display = pal.dark ? '' : 'none';
@@ -403,7 +415,7 @@ class Component extends DCLogic {
     }
     setPalette(palKey);
 
-    var st = { tw: null, awake: false, wk: 0, h: 0, v: 0, base: 0, c: 0, cT: 0, hold: false, holdT: 0, speak: 0,
+    var st = { love: 0, lq: -1, gp: 0, gRate: 1, gAmp: 1, tw: null, awake: false, wk: 0, h: 0, v: 0, base: 0, c: 0, cT: 0, hold: false, holdT: 0, speak: 0,
       x: 300, y: 424, tx: 300, ty: 424, s: 0, here: false, over: false, last: 0, dead: false, q: -1,
       f: 0, fv: 0, fw: -1, tr: 0, hd: 0, hk: 0, hp: 0, beat: 0, bw: -1, hw: -1, hmOn: false, calm: 0, agit: 0, px: 300, py: 424, dx: 0, dy: 0, kh: false, lastIn: 0, lastAuto: 0, nextAuto: 0, calmT: -1e9 };
     var timers = [], raf = 0, busy = { 1: false, 2: false, 3: false };
@@ -417,7 +429,7 @@ class Component extends DCLogic {
     }
     function sleep() {
       timers.forEach(function (t) { clearTimeout(t); }); timers = [];
-      var was = st.awake;
+      var was = st.awake; st.love = 0;
       st.awake = false; st.hold = false; st.speak = 0; st.calm = 0; st.base = 0; st.cT = 0;
       if (was && !reduce) tween(0, 800);                 // 천천히 풀려 평범한 글자로 돌아가 잠든다
       else { st.tw = null; st.h = 0; st.v = 0; st.c = 0; }
@@ -457,6 +469,15 @@ class Component extends DCLogic {
       st.tw = { h0: st.h, c0: st.c, to: to, t0: performance.now(), d: dur, done: done || null };
       st.v = 0;
     }
+    // 주홍을 더 짙고 선명하게: 채도↑, 명도 살짝↓, 색상은 붉은 쪽으로 조금
+    function warm(hex, t) {
+      var n = parseInt(hex.slice(1), 16), r = (n >> 16) / 255, g = (n >> 8 & 255) / 255, b = (n & 255) / 255;
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, h = 0, s = 0;
+      if (d) { s = d / (1 - Math.abs(2 * l - 1)); h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+      s = s + (Math.min(0.97, s + 0.22) - s) * t; l = l - 0.05 * t; h = h - 4 * t;
+      return 'hsl(' + h.toFixed(1) + ',' + (s * 100).toFixed(1) + '%,' + (l * 100).toFixed(1) + '%)';
+    }
+    function addLove(v) { if (st.awake) st.love = Math.min(1, st.love + v); }
     function io(e) { return e < .5 ? 4 * e * e * e : 1 - Math.pow(-2 * e + 2, 3) / 2; }
     function sm(e) { e = Math.max(0, Math.min(1, e)); return e * e * (3 - 2 * e); }
     function intro() { sleep(); }
@@ -496,9 +517,19 @@ class Component extends DCLogic {
         if (st.hk > 0.01) { hmc.setAttribute('cx', st.x.toFixed(1)); hmc.setAttribute('cy', st.y.toFixed(1)); hmc.setAttribute('r', (170 + 40 * st.beat).toFixed(0)); }
         else if (st.hmOn) hmc.setAttribute('cx', '-500');
         st.hmOn = st.hk > 0.01;
-        if (opts.frame) opts.frame(br, st.beat);
+        // 편애: 깨어 있는 시간(4분이면 가득)과 놀아 준 만큼 쌓인다 → 주홍이 짙어지고, 들쭉날쭉하던 심장이 고르게 뛴다
+        if (st.awake && st.base >= 1) st.love = Math.min(1, st.love + dt / 240);
+        var LV = st.love;
+        st.gp += dt * (80 - 16 * LV) / 60 * st.gRate;
+        if (st.gp >= 1) { st.gp -= 1; var irr = 1 - LV; st.gRate = 1 + (Math.random() - 0.5) * 0.8 * irr; st.gAmp = 1 - Math.random() * 0.6 * irr; }
+        var q1 = (st.gp - 0.06) / 0.05, q2 = (st.gp - 0.27) / 0.06;
+        var gbeat = (Math.exp(-q1 * q1) + 0.62 * Math.exp(-q2 * q2)) * st.gAmp * (0.35 + 0.65 * LV) * st.wk;
+        if (WEB) { var gsc = (1 + gbeat * 0.008).toFixed(4); if (gsc !== st.gsc) { st.gsc = gsc; stage.style.scale = gsc; } }
+        if (opts.frame) opts.frame(br, Math.max(st.beat, gbeat));
       }
       st.agit *= Math.exp(-dt / 0.7);
+      var lq = Math.round(st.love * 20);
+      if (lq !== st.lq) { st.lq = lq; svg.style.setProperty('--letter', warm(pal.letter, lq / 20)); emit('love', st.love); }
       if (!st.lastIn) { st.lastIn = now; st.lastAuto = now - 11000; }
       if (!reduce && st.awake && !st.hold && st.base >= 1 && now - st.lastIn > 8000 && now - st.lastAuto > 11000) {   // 혼잣말: 세 입이 차례로
         st.lastAuto = now; st.nextAuto = 3; emit('idle');
@@ -717,7 +748,7 @@ class Component extends DCLogic {
     function speak(m, pw) {                          // pw: 힘 (보통 1, 꾹 눌렀다 놓으면 최대 2 — 더 크게 터지고 더 높이 튄다)
       pw = pw || 1;
       if (busy[m] || !st.awake || st.base < 1) return;
-      busy[m] = true;
+      busy[m] = true; addLove(0.035 * pw);
       var TM = mt[m] = [], L = function (ms, fn) { var t = later(ms, fn); TM.push(t); return t; };
       var mo = D.mouths[m - 1], hole = holes[m - 1], S = syl[m], kk;
       if (reduce) {
@@ -858,6 +889,7 @@ class Component extends DCLogic {
   // 포스터 → 페이지: 지금 일어난 일의 줄에 불이 들어온다
   var hb = document.getElementById('try-hold');
   function onEvent(type, d) {
+    if (type === 'love') { var pc = Math.round(d * 100); if (loveBar) loveBar.style.setProperty('--p', pc + '%'); if (lovePct) lovePct.textContent = pc + '%'; return; }
     if (type === 'hold') { on('hold'); hb.classList.add('on'); }
     else if (type === 'release') { off('hold'); hb.classList.remove('on'); }
     else if (type === 'speak') { speaking++; on('speak'); var b = document.getElementById('try-m' + d); if (b) b.classList.add('on'); }
@@ -883,7 +915,8 @@ class Component extends DCLogic {
   window.comp = comp;
   setTimeout(function () { var l = root.querySelector('.load'); if (l && comp.api) l.remove(); }, 200);
   function api() { return comp.api; }
-  function resetBtn(v) { var b = document.getElementById('poster-reset'), s = document.getElementById('ctlState'); if (b) b.disabled = !v; if (s) s.classList.toggle('awake', v); }
+  function resetBtn(v) { var b = document.getElementById('poster-reset'), s = document.getElementById('ctlState'), lv = document.getElementById('ctlLove'); if (b) b.disabled = !v; if (s) s.classList.toggle('awake', v); if (lv) lv.classList.toggle('off', !v); }
+  var loveBar = document.getElementById('loveBar'), lovePct = document.getElementById('lovePct');
 
 
   function setLang(l) {
