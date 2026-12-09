@@ -592,14 +592,20 @@ class Component extends DCLogic {
       speak(1); later(380, function () { speak(2); }); later(760, function () { speak(3); });
       later(3200, function () { st.calm = 0; });
     }
-    function startHold(x, y) { if (st.hold || !st.awake) return; st.hold = true; st.holdT = performance.now(); ripple(x, y); emit('hold'); }
+    function startHold(x, y) {
+      if (st.hold || !st.awake) return;
+      st.hold = true; st.holdT = st.lastIn = performance.now(); st.speak = 0;
+      for (var m = 1; m <= 3; m++) { if (busy[m]) hush(m); else settle(m); }   // 힘을 모으는 동안엔 모두 입을 다문다
+      ripple(x, y); emit('hold');
+    }
     function onDown(e) { onMove(e); if (!st.awake) { wake(st.tx, st.ty); return; } startHold(st.tx, st.ty); st.pressM = 0; try { svg.setPointerCapture(e.pointerId); } catch (err) {} }
     function letGo() {
       if (!st.hold) return;
       var held = performance.now() - st.holdT, pm = st.pressM || 0;
+      st.lastIn = performance.now();
       st.hold = false; st.pressM = 0;
       if (held > 350 && st.awake && st.base >= 1) {             // 꾹 눌렀다 놓으면: 세 입이 한꺼번에 ‘상관없어’를 터뜨린다
-        speak(1); later(110, function () { speak(2); }); later(220, function () { speak(3); });
+        speak(1); later(60, function () { speak(2); }); later(120, function () { speak(3); });
       } else if (pm) speak(pm);                                 // 입을 짧게 톡: 그 입만 말한다
       else if (st.f > 0.45) for (var n = 0; n < 3; n++) wobble(n, true, 60 + n * 90);
       emit('release');
@@ -668,14 +674,25 @@ class Component extends DCLogic {
       lipJ(n, WOB, o, big ? 1 : 0.7);
       var h = holes[n]; anim(h, soft(WOB, big ? 1.3 : 0.9), o);
     }
+    // 한 입의 말하기를 중간에 끊는다(꾹 누르기 시작할 때) — 그 입의 남은 타이머와 움직임을 거두고 제자리로
+    var mt = { 1: [], 2: [], 3: [] };
+    function mouthEls(m) { return syl[m].concat([holes[m - 1], ljs[m - 1]]); }
+    function hush(m) {
+      (mt[m] || []).forEach(function (t) { clearTimeout(t); }); mt[m] = [];
+      mouthEls(m).forEach(function (el) { el.getAnimations().forEach(function (a) { a.cancel(); }); });
+      busy[m] = false;
+    }
+    // 다 말한 뒤: 끝 상태(제자리)로 멈춰 있는 움직임을 걷어 낸다 — 그래야 꾹 누를 때의 떨림이 다시 보인다
+    function settle(m) { mouthEls(m).forEach(function (el) { el.getAnimations().forEach(function (a) { if (a.playState === 'finished') a.cancel(); }); }); }
     function speak(m) {
       if (busy[m] || !st.awake || st.base < 1) return;
       busy[m] = true;
+      var TM = mt[m] = [], L = function (ms, fn) { var t = later(ms, fn); TM.push(t); return t; };
       var mo = D.mouths[m - 1], hole = holes[m - 1], S = syl[m], kk;
       if (reduce) {
         hole.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08,1.18)' }, { transform: 'scale(1)' }], { duration: 500, iterations: 2 });
         S.forEach(function (g) { g.animate([{ opacity: 1 }, { opacity: 0.35 }, { opacity: 1 }], { duration: 1000 }); });
-        later(1100, function () { busy[m] = false; });
+        L(1100, function () { busy[m] = false; });
         return;
       }
       var step = m === 3 ? 330 : 260, DUR = 1300, STEP = m === 3 ? 380 : 330, POP = 880, JUMP = m === 3 ? 16 : 26;
@@ -692,7 +709,7 @@ class Component extends DCLogic {
         { duration: OPEN, fill: 'forwards' });
       for (kk = 0; kk < 4; kk++) (function (kk) {
         var g = S[kk], sy = D.syl[m][kk];
-        later(kk * GAP, function () {
+        L(kk * GAP, function () {
           anim(g, [
             { transform: 'translate(0px,0px) scale(1)', opacity: 1, easing: 'cubic-bezier(.3,1.5,.5,1)' },
             { transform: 'translate(0px,0px) scale(1.22)', opacity: 1, offset: 0.5, easing: 'ease-in' },
@@ -700,12 +717,12 @@ class Component extends DCLogic {
             { transform: 'translate(0px,0px) scale(1.55)', opacity: 0 }
           ], { duration: BURST, fill: 'forwards' });
         });
-        later(kk * GAP + Math.round(0.6 * BURST), function () { burst(sy.x, sy.y); });
+        L(kk * GAP + Math.round(0.6 * BURST), function () { burst(sy.x, sy.y); });
       })(kk);
       // ── 2막: 다시 나타나기 — 빈 입이 꽉 조였다 ‘퐁’ 열릴 때마다 음절이 비집고 나와 튀어 올랐다 제자리에 앉는다
       var R0 = OPEN + 380;
-      later(R0 - 300, function () { st.speak = 0.1; });
-      later(R0, function () {
+      L(R0 - 300, function () { st.speak = 0.1; });
+      L(R0, function () {
         H([{ transform: 'scale(1)' }, { transform: 'scale(.86,.7)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' });
         S.forEach(function (g, k) {
           anim(g, [{ transform: 'translate(' + off[k].x + 'px,' + off[k].y + 'px) scale(.3,.15)', opacity: 0 }], { duration: 1, fill: 'forwards' });
@@ -713,7 +730,7 @@ class Component extends DCLogic {
       });
       for (kk = 0; kk < 4; kk++) (function (kk) {
         var g = S[kk], o = off[kk], t0 = R0 + 240 + kk * STEP;
-        later(t0, function () {
+        L(t0, function () {
           H([
             { transform: 'scale(.86,.7)', easing: 'ease-in' },
             { transform: 'scale(.74,.52)', offset: .42, easing: 'cubic-bezier(.2,1.6,.4,1)' },
@@ -733,16 +750,16 @@ class Component extends DCLogic {
             { transform: 'translate(0px,0px) scale(1,1)', opacity: 1 }
           ], { duration: POP, fill: 'forwards' });
         });
-        later(t0 + Math.round(.3 * POP), function () { spray(mo.cx, mo.cy - mo.ry * .4); });
+        L(t0 + Math.round(.3 * POP), function () { spray(mo.cx, mo.cy - mo.ry * .4); });
       })(kk);
       var end = R0 + 240 + 3 * STEP + POP;
-      later(R0 + 240 + 4 * STEP, function () {
+      L(R0 + 240 + 4 * STEP, function () {
         H([{ transform: 'scale(.86,.7)' }, { transform: 'scale(1.06,1.08)', offset: .5 }, { transform: 'scale(.98,.97)', offset: .78 }, { transform: 'scale(1)' }],
           { duration: 520, easing: 'ease-out', fill: 'forwards' });
       });
-      later(end - 200, function () { st.speak = 0; });
+      L(end - 200, function () { st.speak = 0; });
       emit('speak', m);
-      later(end + 200, function () { busy[m] = false; emit('speakEnd', m); });
+      L(end + 200, function () { busy[m] = false; settle(m); emit('speakEnd', m); });
     }
     hits.forEach(function (el) {
       var m = +el.getAttribute('data-m');
