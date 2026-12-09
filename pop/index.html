@@ -414,7 +414,8 @@ class Component extends DCLogic {
       else { st.tw = null; st.h = 0; st.v = 0; st.c = 0; }
       // 말하던 중이었다면: 터진 음절·벌어진 입을 제자리로 — 잘린 채 멈추지 않게, 음절은 살며시 다시 떠오른다
       var talking = [1, 2, 3].filter(function (m) { return busy[m]; });
-      try { svg.getAnimations({ subtree: true }).forEach(function (a) { if (!(window.CSSAnimation && a instanceof CSSAnimation)) a.cancel(); }); } catch (err) {}
+      // 색종이·물결은 멈추지 않고 끝까지 날아가 스스로 사라지게 둔다
+      try { svg.getAnimations({ subtree: true }).forEach(function (a) { var el = a.effect && a.effect.target; if (el && el.classList && (el.classList.contains('sg-cf') || el.classList.contains('sg-rp'))) return; if (!(window.CSSAnimation && a instanceof CSSAnimation)) a.cancel(); }); } catch (err) {}
       if (!reduce) talking.forEach(function (m) { syl[m].forEach(function (g, k) { anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 200 + k * 90, easing: 'ease-out', fill: 'backwards' }); }); });
       busy[1] = busy[2] = busy[3] = false;
       stage.classList.remove('sg-breathe'); stage.classList.add('sg-asleep');
