@@ -61,6 +61,29 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
   background: radial-gradient(circle at 35% 35%, #F07A6A, var(--vermilion) 55%, #7A1E14); box-shadow: 0 3px 4px rgba(0, 0, 0, .6); pointer-events: none; }
 .stage:focus-visible::after { content: ""; position: absolute; inset: -8px; border: 2px dashed var(--ink); pointer-events: none; }
 .stage .load { color: #6B6760; }
+/* where to start: a red pin on the tear line, a "finger" sliding the way to push, and a paper-scrap label */
+.tear-hint { position: absolute; z-index: 3; left: 0; top: 0; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.tear-hint.on { opacity: 1; }
+.tear-hint .ring { position: absolute; left: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--vermilion);
+  box-shadow: 0 0 0 3px rgba(255, 246, 238, .9), 0 2px 8px rgba(0, 0, 0, .5); }
+.tear-hint .ring::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--vermilion); animation: th-pulse 1.6s ease-out infinite; }
+.tear-hint .rail { position: absolute; left: 0; top: 0; width: 104px; height: 0; transform-origin: 0 0; transform: rotate(var(--a, 180deg)); }
+.tear-hint .rail::before { content: ""; position: absolute; left: 16px; right: 0; top: -1.5px; height: 3px;
+  background: repeating-linear-gradient(90deg, var(--vermilion) 0 8px, transparent 8px 13px); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55)); }
+.tear-hint .rail::after { content: ""; position: absolute; right: -2px; top: -6px; border: 6px solid transparent; border-left: 9px solid var(--vermilion); border-right: 0;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .55)); }
+.tear-hint .rail i { position: absolute; left: 0; top: -8px; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box;
+  background: rgba(255, 246, 238, .95); border: 2px solid var(--vermilion); box-shadow: 0 2px 6px rgba(0, 0, 0, .5); animation: th-swipe 1.9s cubic-bezier(.45, 0, .2, 1) infinite; }
+.tear-hint .lbl { position: absolute; top: 20px; right: -16px; white-space: nowrap; padding: 6px 12px 7px; font: 700 12.5px/1.2 var(--sans); color: #1A1918;
+  background: #E4DFD5; transform: rotate(-1.5deg); box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .8);
+  clip-path: polygon(0 8%, 9% 0, 22% 6%, 38% 0, 55% 7%, 71% 1%, 86% 6%, 100% 0, 98% 52%, 100% 100%, 82% 94%, 64% 100%, 47% 93%, 30% 100%, 13% 94%, 0 100%, 2% 48%); }
+.tear-hint:not(.sew) .lbl { top: auto; bottom: 22px; }   /* the finger slides down-left, so the label sits above */
+.tear-hint.sew .lbl { right: auto; left: -16px; }
+.tear-hint .lbl b { color: var(--vermilion); font-weight: 700; }
+@keyframes th-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(2.6); opacity: 0; } }
+@keyframes th-swipe { 0% { transform: translateX(0); opacity: 0; } 14% { opacity: 1; } 78% { transform: translateX(88px); opacity: 1; } 100% { transform: translateX(98px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tear-hint .ring::after, .tear-hint .rail i { animation: none; } .tear-hint .rail i { transform: translateX(44px); } }
+
 .meter { display: inline-flex; align-items: center; gap: 8px; font: 500 11px var(--mono); letter-spacing: .08em; color: var(--ink-2); }
 .meter b { font-weight: 500; color: var(--vermilion); font-variant-numeric: tabular-nums; min-width: 3.2em; }
 .gauge { position: relative; width: 120px; height: 2px; background: var(--rule); overflow: hidden; }
@@ -95,6 +118,7 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
   <figure class="stage" id="poster" tabindex="0" role="img"
        aria-label="포스터 꿰매도 · 海报《꿰매도》：在海报上任意方向滑动让纸变皱；从撕口或裂纹上从右往左滑动撕开，从左往右滑动合上。键盘可用左右方向键。">
     <canvas id="cv"></canvas>
+    <div class="tear-hint" id="tearHint" aria-hidden="true"><span class="rail"><i></i></span><span class="ring"></span><span class="lbl"></span></div>
     <div class="load" id="loading">LOADING…</div>
   </figure>
   <div class="ctl" role="group" aria-label="포스터 조절 · 海报控制">
@@ -118,7 +142,7 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
   <div class="txt"><h3><span lang="ko">문질러 구기기</span><span lang="zh">揉皱</span></h3><p><span lang="ko">포스터 위를 아무 방향으로나 문지르면 손이 닿은 자리부터 주름이 번져 종이가 점점 구겨집니다.</span><span lang="zh">在海报上往任意方向来回滑动，褶皱会从手碰到的地方向外扩散，纸越来越皱。</span></p></div>
 </li><li class="play" data-k="tear">
   <div class="tag">TEAR</div>
-  <div class="txt"><h3><span lang="ko">찢기</span><span lang="zh">撕开</span><span class="keys"><kbd>←</kbd></span></h3><p><span lang="ko">찢긴 자리나 금 위에서 누른 채 오른쪽에서 왼쪽으로 밀면 손이 지나간 만큼만 금을 따라 찢어집니다. 손을 떼면 그 자리에 멈춰요.</span><span lang="zh">在撕口或裂纹上按住，从右往左推，手推到哪里，纸就顺着裂纹撕到哪里；松手就停在那里。</span></p><div class="tries"><button class="try" id="btnTear" type="button"><span lang="ko">한 번에 찢기</span><span lang="zh">一把撕开</span></button></div></div>
+  <div class="txt"><h3><span lang="ko">찢기</span><span lang="zh">撕开</span><span class="keys"><kbd>←</kbd></span></h3><p><span lang="ko">포스터 오른쪽, 빨간 점이 깜빡이는 찢긴 끝을 누른 채 왼쪽으로 밀면 손이 지나간 만큼만 금을 따라 찢어집니다. 손을 떼면 그 자리에 멈춰요.</span><span lang="zh">在海报右侧红点闪烁的撕口处按住，往左推，手推到哪里，纸就顺着裂纹撕到哪里；松手就停在那里。</span></p><div class="tries"><button class="try" id="btnTear" type="button"><span lang="ko">한 번에 찢기</span><span lang="zh">一把撕开</span></button></div></div>
 </li><li class="play" data-k="sew">
   <div class="tag">SEW</div>
   <div class="txt"><h3><span lang="ko">꿰매기</span><span lang="zh">缝上</span><span class="keys"><kbd>→</kbd></span></h3><p><span lang="ko">같은 자리에서 왼쪽에서 오른쪽으로 밀면 찢긴 틈이 다시 붙습니다.</span><span lang="zh">在同一处从左往右推，撕开的缝又会合上。</span></p><div class="tries"><button class="try" id="btnSew" type="button"><span lang="ko">다시 붙이기</span><span lang="zh">合上</span></button></div></div>
@@ -442,6 +466,44 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
   document.getElementById('btnReset').addEventListener('click', () => { setTarget(0); flatten(); requestDraw(); lightRow('flat', 900); });
   if (window.ResizeObserver) new ResizeObserver(resize).observe(poster); else window.addEventListener('resize', resize);
   resize();
+
+  // ---- where to start: the hint sits on the tear line at the tip, pointing the way to push ----
+  const hint = document.getElementById('tearHint'), hintLbl = hint.querySelector('.lbl');
+  const HINT_TXT = {
+    start: '<span lang="ko">여기서부터 <b>←</b> 밀어서 찢기</span><span lang="zh">从这里 <b>←</b> 往左滑，撕开</span>',
+    more: '<span lang="ko"><b>←</b> 이어서 찢기</span><span lang="zh"><b>←</b> 继续往左撕</span>',
+    sew: '<span lang="ko"><b>→</b> 밀어서 꿰매기</span><span lang="zh"><b>→</b> 往右滑，缝上</span>'
+  };
+  let hintT = null, hintMode = '', tore = false;
+  function placeHint() {
+    const sew = target >= K - 1.5, tip = tipAt(target);
+    const mode = sew ? 'sew' : (target < 0.5 ? 'start' : 'more');
+    const u = sew ? 0.14 : Math.min(tip + 0.035, 0.93), v = seamY(u);
+    const u2 = sew ? u + 0.12 : u - 0.12, r = R();
+    const a = Math.atan2((seamY(u2) - v) * r.height, (u2 - u) * r.width);
+    hint.style.left = (u * 100) + '%'; hint.style.top = (v * 100) + '%';
+    hint.style.setProperty('--a', a + 'rad');
+    hint.classList.toggle('sew', sew);
+    if (mode !== hintMode) { hintMode = mode; hintLbl.innerHTML = HINT_TXT[mode]; }
+  }
+  function showHint(ms) {
+    clearTimeout(hintT);
+    hintT = setTimeout(() => {
+      if (dragging || loaded < K || Math.abs(target - pos) > 0.05) { showHint(700); return; }
+      placeHint(); hint.classList.add('on');
+    }, ms);
+  }
+  function hideHint() { clearTimeout(hintT); hint.classList.remove('on'); }
+  function nudgeHint() { hideHint(); showHint(tore ? 7000 : 2600); }
+  poster.addEventListener('pointerdown', hideHint);
+  ['pointerup', 'pointercancel'].forEach(ev => poster.addEventListener(ev, () => { tore = tore || Math.abs(target - hintFrom) > 0.5; nudgeHint(); }));
+  let hintFrom = 0;
+  poster.addEventListener('pointerdown', () => { hintFrom = target; });
+  poster.addEventListener('wheel', nudgeHint, { passive: true });
+  document.addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { tore = true; nudgeHint(); } });
+  ['btnTear', 'btnSew', 'btnReset'].forEach(id => document.getElementById(id).addEventListener('click', () => { hideHint(); showHint(id === 'btnReset' ? 1600 : 4000); }));
+  window.addEventListener('resize', () => { if (hint.classList.contains('on')) placeHint(); });
+  showHint(1200);
 
   function setLang(l) { window.sgApplyLang(l); try { localStorage.setItem('sg-lang', l); } catch (e) {} window.sgShareLang(l); }
   document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
