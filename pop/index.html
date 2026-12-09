@@ -70,6 +70,15 @@ h1, .pulse { --breath: 0; --beat: 0; }
 .sg-sleep .tag b { width: 10px; height: 10px; border-radius: 50%; background: var(--vermilion); box-shadow: 0 0 0 0 rgba(211, 59, 34, .5); animation: sg-tap 1.8s ease-out infinite; }
 @keyframes sg-tap { 0% { box-shadow: 0 0 0 0 rgba(211, 59, 34, .55); } 100% { box-shadow: 0 0 0 12px rgba(211, 59, 34, 0); } }
 .sg-asleep { cursor: pointer; }
+/* asleep, the three mouths are shut: the white opening closes to a thin line and the small letters are not there yet.
+   Waking opens each mouth with a little spring, then the letters pop up into them one by one. */
+.sg.sg-tr .sg-hole { transition: transform .5s cubic-bezier(.3,1.6,.5,1); }
+.sg.sg-tr .sg-syl { transition: opacity .35s ease-out, transform .55s cubic-bezier(.3,1.7,.5,1); }
+.sg.sg-shut .sg-hole { transform: scale(.9, .05); }
+.sg.sg-shut .sg-syl { opacity: 0; transform: scale(.4, .2); }
+.sg.sg-tr.sg-shut .sg-hole { transition: transform .45s cubic-bezier(.6,0,.8,.4); }
+.sg.sg-tr.sg-shut .sg-syl { transition: opacity .25s ease-in, transform .3s ease-in; transition-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { .sg.sg-tr .sg-hole, .sg.sg-tr .sg-syl { transition: none; } }
 /* the poster's own controls, right under it — the same bar as No. 02 / No. 03: state on the left, start over on the right */
 .ctl { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap;
   font: 500 11px var(--mono); letter-spacing: .06em; color: var(--ink-2); }
@@ -419,6 +428,8 @@ class Component extends DCLogic {
       if (!reduce) talking.forEach(function (m) { syl[m].forEach(function (g, k) { anim(g, [{ opacity: 0 }, { opacity: 1 }], { duration: 700, delay: 200 + k * 90, easing: 'ease-out', fill: 'backwards' }); }); });
       busy[1] = busy[2] = busy[3] = false; st.coolT = 0; st.lpOn = false;
       stage.classList.remove('sg-breathe'); stage.classList.add('sg-asleep');
+      if (was) { svg.classList.add('sg-tr'); clearTimeout(st.trT); st.trT = setTimeout(function () { svg.classList.remove('sg-tr'); }, 700); }
+      svg.classList.add('sg-shut');                         // 입을 다물고, 작은 글자는 숨는다
       if (sleepEl) sleepEl.classList.remove('off');
       emit('sleep');
     }
@@ -429,12 +440,17 @@ class Component extends DCLogic {
       if (sleepEl) sleepEl.classList.add('off');
       if (x != null) ripple(x, y, true);
       emit('wake');
-      if (reduce) { st.cT = 1; st.base = 1; return; }
+      if (reduce) { st.cT = 1; st.base = 1; svg.classList.remove('sg-shut'); return; }
       // 기지개: 획이 천천히 굽어 서로를 안고(살짝 더 꼭 안았다가 풀림), 쿠션 테는 그 뒤를 따라 번진다
       tween(1, 1100, function () { st.base = 1; st.cT = 1; if (WEB) stage.classList.add('sg-breathe'); });
-      later(1400, function () { speak(1); });                 // 다 안긴 뒤, 세 입이 차례로 ‘상관없어’ — 인사
-      later(1780, function () { speak(2); });
-      later(2160, function () { speak(3); });
+      later(520, function () {                              // 안기는 도중에 입이 열리고 작은 글자가 하나씩 톡톡 올라온다
+        [1, 2, 3].forEach(function (m) { syl[m].forEach(function (g, k) { g.style.transitionDelay = (0.18 + (m - 1) * 0.09 + k * 0.06).toFixed(2) + 's'; }); });
+        clearTimeout(st.trT); svg.classList.add('sg-tr'); svg.classList.remove('sg-shut');
+      });
+      later(1900, function () { svg.classList.remove('sg-tr'); [1, 2, 3].forEach(function (m) { syl[m].forEach(function (g) { g.style.transitionDelay = ''; }); }); });
+      later(2000, function () { speak(1); });                 // 다 안긴 뒤, 세 입이 차례로 ‘상관없어’ — 인사
+      later(2380, function () { speak(2); });
+      later(2760, function () { speak(3); });
     }
     // 깨어남·잠듦의 전환: 스프링 대신 정해진 곡선으로 모든 장을 고르게 지나간다
     function tween(to, dur, done) {
@@ -885,7 +901,7 @@ class Component extends DCLogic {
   var holding = false;
   function hold(v) { if (holding === v) return; holding = v; if (api()) { if (v && !api().awake()) { api().wake(); holding = false; return; } api().hold(v); } }
   // 잠든 채로 놀이 버튼을 누르면: 먼저 깨우고, 인사가 끝난 뒤 그 놀이를 한다
-  function awakeThen(fn) { if (!api()) return; if (api().awake()) fn(); else { api().wake(); setTimeout(fn, 3300); } }
+  function awakeThen(fn) { if (!api()) return; if (api().awake()) fn(); else { api().wake(); setTimeout(fn, 3900); } }
   document.getElementById('try-wake').addEventListener('click', function () { if (api()) api().wake(); });
   hb.addEventListener('pointerdown', function (e) { e.preventDefault(); try { hb.setPointerCapture(e.pointerId); } catch (err) {} hold(true); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { hb.addEventListener(ev, function () { hold(false); }); });
