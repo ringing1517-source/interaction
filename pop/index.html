@@ -70,6 +70,18 @@ h1, .pulse { --breath: 0; --beat: 0; }
 .sg-sleep .tag b { width: 10px; height: 10px; border-radius: 50%; background: var(--vermilion); box-shadow: 0 0 0 0 rgba(211, 59, 34, .5); animation: sg-tap 1.8s ease-out infinite; }
 @keyframes sg-tap { 0% { box-shadow: 0 0 0 0 rgba(211, 59, 34, .55); } 100% { box-shadow: 0 0 0 12px rgba(211, 59, 34, 0); } }
 .sg-asleep { cursor: pointer; }
+/* on-poster reset: a small paper tab in the top-right corner, only while it is awake */
+.stage .sg-reset { position: absolute; z-index: 5; top: 2.2%; right: 2.6%; display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 8px 6px 11px; border-radius: 999px; font: 700 12px/1.2 var(--sans); color: var(--ink); background: var(--mouth); cursor: pointer;
+  border: 1px solid var(--line); outline: 1px dashed var(--line); outline-offset: -4px; box-shadow: 0 6px 16px -8px rgba(58, 20, 13, .45);
+  opacity: 0; transform: translateY(-6px); pointer-events: none; transition: opacity .35s ease, transform .35s ease, background .2s; }
+.stage .sg-reset.on { opacity: 1; transform: none; pointer-events: auto; transition-delay: .9s, .9s, 0s; }
+.stage .sg-reset:hover { background: var(--cushion); }
+.stage .sg-reset:active { transform: scale(.96); }
+.stage .sg-reset:focus-visible { outline: 2px dashed var(--ink); outline-offset: 3px; }
+.stage .sg-reset .ic { font: 700 14px/1 var(--mono); color: var(--vermilion); }
+.stage .sg-reset kbd { min-width: 16px; padding: 0 4px; font-size: 10px; line-height: 15px; }
+@media (hover: none) { .stage .sg-reset kbd { display: none; } .stage .sg-reset { padding: 6px 12px 6px 10px; font-size: 11.5px; } }
 .play.locked { opacity: .45; transition: opacity .6s; }
 @media (prefers-reduced-motion: reduce) { .sg-sleep .zz i { animation: none; opacity: .8; } .sg-sleep .tag b { animation: none; } }
 
@@ -143,6 +155,7 @@ kbd { font: 500 11px var(--mono); min-width: 22px; padding: 1px 6px; text-align:
   <div class="dock">
   <figure class="stage" aria-label="편애 — 상관없어 인터랙티브 포스터">
     <div data-sg-root="1"><div class="load">LOADING…</div><div data-sg-stage="1"></div></div>
+    <button type="button" class="sg-reset" id="poster-reset" tabindex="-1" aria-label="처음으로 · 重置"><span class="ic" aria-hidden="true">↻</span><span lang="ko">처음으로</span><span lang="zh">重置</span><kbd>R</kbd></button>
   </figure>
   </div>
 
@@ -756,8 +769,8 @@ class Component extends DCLogic {
     else if (type === 'soothe') on('soothe', 3400);
     else if (type === 'idle') on('idle', 6500);
     else if (type === 'replay') on('replay', 1800);
-    else if (type === 'wake') { on('wake', 2600); lock(false); }
-    else if (type === 'sleep') { on('replay', 1400); lock(true); }
+    else if (type === 'wake') { on('wake', 2600); lock(false); resetBtn(true); }
+    else if (type === 'sleep') { on('replay', 1400); lock(true); resetBtn(false); }
     else if (type === 'near') { if (d) on('near'); else off('near'); }
   }
   // 포스터의 숨과 맥을 페이지가 함께 쉰다
@@ -773,6 +786,7 @@ class Component extends DCLogic {
   window.comp = comp;
   setTimeout(function () { var l = root.querySelector('.load'); if (l && comp.api) l.remove(); }, 200);
   function api() { return comp.api; }
+  function resetBtn(v) { var b = document.getElementById('poster-reset'); if (!b) return; b.classList.toggle('on', v); b.tabIndex = v ? 0 : -1; }
 
 
   function setLang(l) {
@@ -800,7 +814,7 @@ class Component extends DCLogic {
     b.addEventListener('click', function () { awakeThen(function () { api().speak(+b.getAttribute('data-m')); }); });
   });
   document.getElementById('try-soothe').addEventListener('click', function () { awakeThen(function () { api().soothe(); }); });
-  ['try-replay', 'replay-foot'].forEach(function (id) { document.getElementById(id).addEventListener('click', function () { if (api()) api().replay(); }); });
+  ['try-replay', 'replay-foot', 'poster-reset'].forEach(function (id) { document.getElementById(id).addEventListener('click', function () { if (api()) api().replay(); }); });
   // 입에 관한 줄에 손을 올리면 포스터의 입술이 먼저 반응한다
   ['speak', 'hover'].forEach(function (k) {
     row[k].addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && api()) for (var n = 0; n < 3; n++) api().wobble(n); });
