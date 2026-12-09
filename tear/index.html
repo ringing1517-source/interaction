@@ -262,77 +262,140 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
   // torn paper does, now and then splits off a short branch, and narrows to a point where the stroke ends.
   // Drawn on a mid-grey sheet and laid over the poster in hard-light: black = the gap, white = the torn paper lip.
   let tip = null;                                   // the growing end of the current stroke's crack
-  function piece(pts, w0, w1, side) { return { pts, w0, w1, side }; }
+  // smooth 1-D noise along the crack, so width, lips and fibres wander irregularly but without jitter
+  const hsh = (sd, i) => { const x = Math.sin(i * 127.1 + sd * 311.7) * 43758.5453; return x - Math.floor(x); };
+  function vn(sd, x) { const i = Math.floor(x), f = x - i, u = f * f * (3 - 2 * f); return hsh(sd, i) * (1 - u) + hsh(sd, i + 1) * u; }
+  const fbm = (sd, x) => 0.62 * vn(sd, x) + 0.38 * vn(sd + 17, x * 2.3 + 5.1);
   function makeCrease() { return []; }
+  function newTip(x, y) {
+    return { x, y, s: 0, seed: Math.random() * 1000, base: rnd(1.2, 2.6), side: Math.random() < 0.5 ? 1 : -1,
+      br: rnd(40, 100), run: 0, gapes: [], nextGape: rnd(25, 110), nextCurl: rnd(18, 70), dir: 0 };
+  }
+  // one stretch of crack, from the tip towards (x, y)
+  function stretch(t, x, y, mode) {
+    const dx = x - t.x, dy = y - t.y, d = Math.hypot(dx, dy), dir = Math.atan2(dy, dx);
+    const pts = [[t.x, t.y]], ss = [t.s]; let px = t.x, py = t.y, gone = 0, ov = 0;
+    if (t.prev) { pts.unshift([t.prev[0], t.prev[1]]); ss.unshift(t.prev[2]); ov = 1; }   // overlap one step so the gap has no seam
+    while (gone < d - 0.5) {                        // follow the hand, with the small sideways jags of a real tear
+      const st = Math.min(d - gone, rnd(2.5, 5.5)); gone += st;
+      const j = (fbm(t.seed + 91, (t.s + gone) / 9) - 0.5) * 3.4 + gauss() * 0.6;
+      px = t.x + Math.cos(dir) * gone - Math.sin(dir) * j; py = t.y + Math.sin(dir) * gone + Math.cos(dir) * j;
+      pts.push([px, py]); ss.push(t.s + gone);
+    }
+    const s1 = t.s + d;
+    while (t.nextGape < s1 + 40) { t.gapes.push({ c: t.nextGape, r: rnd(4, 15), a: rnd(1.2, 5) }); t.nextGape += rnd(45, 170); }
+    const curls = [];
+    while (t.nextCurl < s1) {                       // now and then the torn lip curls up into a little flap
+      let k = 0; while (k < ss.length - 1 && ss[k] < t.nextCurl) k++;
+      curls.push({ i: k, side: Math.random() < 0.5 ? 1 : -1, L: rnd(5, 18), H: rnd(2.5, 9), roll: Math.random() < 0.45, lean: rnd(-0.35, 0.35) });
+      t.nextCurl += rnd(35, 150);
+    }
+    const P = { pts, ss, ov, seed: t.seed, base: t.base, side: t.side, gapes: t.gapes, curls, mode: mode || 'main', len: d, s0: t.s };
+    const n = pts.length; t.prev = n > 1 ? [pts[n - 2][0], pts[n - 2][1], ss[n - 2]] : null;
+    t.x = px; t.y = py; t.s = s1; t.dir = dir;
+    return P;
+  }
   function crackTo(x, y) {
     const cl = (p, a, b) => Math.min(b, Math.max(a, p));
     x = cl(x, PX0 + 3, PX1 - 3); y = cl(y, PY0 + 3, PY1 - 3);
-    if (!tip) { tip = { x, y, w: 0, run: 0, side: Math.random() < 0.5 ? 1 : -1, br: rnd(40, 90), wT: rnd(1.6, 3) }; return; }
-    const dx = x - tip.x, dy = y - tip.y, d = Math.hypot(dx, dy);
-    if (d < 5) return;
-    const dir = Math.atan2(dy, dx), pts = [[tip.x, tip.y]];
-    let px = tip.x, py = tip.y, gone = 0;
-    while (gone < d - 0.5) {                        // follow the hand, with the small sideways jags of a real tear
-      const st = Math.min(d - gone, rnd(3, 6)); gone += st;
-      const bx = tip.x + Math.cos(dir) * gone, by = tip.y + Math.sin(dir) * gone, j = gauss() * 1.6;
-      px = bx - Math.sin(dir) * j; py = by + Math.cos(dir) * j; pts.push([px, py]);
-    }
-    const w0 = tip.w;
-    if (Math.random() < 0.15) tip.wT = rnd(1.4, 3.2);
-    const w1 = Math.min(tip.wT, w0 + d * 0.06) + (tip.wT - w0) * 0.1;   // opens up over the first few millimetres
-    creases.push([piece(pts, w0, w1, tip.side)]);
-    tip.x = px; tip.y = py; tip.w = w1; tip.run += d;
-    if (tip.run > tip.br) {                         // now and then a short branch splits off, slanting forward
-      tip.run = 0; tip.br = rnd(45, 110);
-      const ba = dir + (Math.random() < 0.5 ? 1 : -1) * rnd(0.35, 0.85), bl = rnd(10, 34), bw = w1 * rnd(0.5, 0.75);
-      const bp = [[px, py]]; let qx = px, qy = py, g = 0;
-      while (g < bl) { const st = rnd(3, 5); g += st; const aa = ba + gauss() * 0.35; qx += Math.cos(aa) * st; qy += Math.sin(aa) * st; bp.push([qx, qy]); }
-      creases.push([Object.assign(piece(bp, bw, 0, Math.random() < 0.5 ? 1 : -1), { taper: true })]);
+    if (!tip) { tip = newTip(x, y); return; }
+    if (Math.hypot(x - tip.x, y - tip.y) < 5) return;
+    creases.push([stretch(tip, x, y, 'main')]);
+    tip.run += creases[creases.length - 1][0].len;
+    if (tip.run > tip.br) {                         // a short branch splits off, slanting forward, at its own whim
+      tip.run = 0; tip.br = rnd(40, 130);
+      const ba = tip.dir + (Math.random() < 0.5 ? 1 : -1) * rnd(0.3, 0.95), bl = powLen(8, 42, 1.4);
+      const b = newTip(tip.x, tip.y); b.base = tip.base * rnd(0.35, 0.75); b.s = 0; b.nextCurl = rnd(10, 40);
+      const bx = tip.x + Math.cos(ba) * bl, by = tip.y + Math.sin(ba) * bl;
+      const P = stretch(b, bx, by, 'branch'); P.blen = bl; creases.push([P]);
     }
     lightRow('crumple');
   }
   function crackEnd() {                             // the crack runs on a little past where the hand stopped, to a point
-    if (tip && tip.w > 0.3 && creases.length) {
-      const last = creases[creases.length - 1][0].pts, n = last.length;
-      if (n > 1) {
-        const dir = Math.atan2(last[n - 1][1] - last[n - 2][1], last[n - 1][0] - last[n - 2][0]), L = rnd(6, 14);
-        const pts = [[tip.x, tip.y]]; let x = tip.x, y = tip.y, g = 0;
-        while (g < L) { const st = rnd(2.5, 4); g += st; const aa = dir + gauss() * 0.3; x += Math.cos(aa) * st; y += Math.sin(aa) * st; pts.push([x, y]); }
-        creases.push([piece(pts, tip.w, 0, tip.side)]);
-      }
+    if (tip && tip.s > 8) {
+      const L = rnd(5, 16), a = tip.dir + gauss() * 0.25;
+      const P = stretch(tip, tip.x + Math.cos(a) * L, tip.y + Math.sin(a) * L, 'end'); P.e0 = P.s0; P.elen = L;
+      creases.push([P]);
     }
     tip = null;
   }
   function paintLine(C) {
     const P = C.pts, N = P.length; if (N < 2) return;
-    const nx = [], ny = [], hw = [], ha = [], hb = [];
+    const sd = C.seed, nx = [], ny = [], gw = [], la = [], lb = [];
     for (let i = 0; i < N; i++) {
       const p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(N - 1, i + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy) || 1;
-      nx.push(-dy / l); ny.push(dx / l);
-      const t = i / (N - 1), base = C.w0 + (C.w1 - C.w0) * t;
-      const g = base * (i === 0 || i === N - 1 ? 1 : rnd(0.6, 1.3)), lip = Math.min(1, base / 1.2);
-      hw.push(g); ha.push(g + lip * rnd(0.9, 2.6)); hb.push(g + lip * rnd(0.2, 0.9));
+      nx.push(-dy / l * C.side); ny.push(dx / l * C.side);
+      const s = C.ss[i];
+      let env = Math.min(1, s / 16);
+      if (C.mode === 'end') env *= Math.max(0, 1 - (s - C.e0) / C.elen) ** 0.8;
+      if (C.mode === 'branch') env = Math.min(1, s / 4) * Math.max(0, 1 - s / C.blen) ** 0.9;
+      // gap: wanders between hairline and wide open, pinches shut where the paper still holds, gapes here and there
+      let g = C.base * (0.2 + 1.55 * Math.pow(fbm(sd, s / 24), 1.6));
+      if (fbm(sd + 5, s / 38) < 0.2) g *= 0.25;
+      for (const q of C.gapes) { const z = (s - q.c) / q.r; if (z > -3 && z < 3) g += q.a * Math.exp(-z * z); }
+      g *= env;
+      // the two torn lips: each side has its own width, from almost nothing to a wide raw edge
+      const a = env * (0.15 + 3.4 * Math.pow(fbm(sd + 31, s / 15), 1.4)) + rnd(-0.35, 0.35) * env;
+      const b = env * (0.05 + 2.4 * Math.pow(fbm(sd + 47, s / 22), 1.9)) + rnd(-0.3, 0.3) * env;
+      gw.push(Math.max(0, g)); la.push(Math.max(0, g + a)); lb.push(Math.max(0, g + b));
     }
-    const poly = (wa, wb) => {
+    const O = C.ov || 0;
+    const poly = (wa, wb, from) => {
       wx.beginPath();
-      for (let i = 0; i < N; i++) wx.lineTo(P[i][0] + nx[i] * wa[i] * C.side, P[i][1] + ny[i] * wa[i] * C.side);
-      for (let i = N - 1; i >= 0; i--) wx.lineTo(P[i][0] - nx[i] * wb[i] * C.side, P[i][1] - ny[i] * wb[i] * C.side);
+      for (let i = from; i < N; i++) wx.lineTo(P[i][0] + nx[i] * wa[i], P[i][1] + ny[i] * wa[i]);
+      for (let i = N - 1; i >= from; i--) wx.lineTo(P[i][0] - nx[i] * wb[i], P[i][1] - ny[i] * wb[i]);
       wx.closePath(); wx.fill();
     };
-    // the lifted lip of torn paper, casting a thin shadow
+    // the raw lips of torn paper, lifted a little, casting a thin shadow
     wx.save();
-    wx.shadowColor = 'rgba(0,0,0,0.55)'; wx.shadowBlur = 2.5; wx.shadowOffsetX = 0.9; wx.shadowOffsetY = 1.3;
-    wx.fillStyle = 'rgb(236,236,236)'; poly(ha, hb);
+    wx.shadowColor = 'rgba(0,0,0,0.55)'; wx.shadowBlur = rnd(1.8, 3.2); wx.shadowOffsetX = 0.9; wx.shadowOffsetY = 1.3;
+    wx.fillStyle = 'rgb(236,236,236)'; poly(la, lb, O);
     wx.restore();
-    // loose fibres along the lifted edge
-    wx.strokeStyle = 'rgba(255,255,255,0.85)'; wx.lineWidth = 0.6; wx.beginPath();
-    for (let i = 1; i < N; i++) if (Math.random() < 0.6 && ha[i] > 0.8) {
-      const ex = P[i][0] + nx[i] * ha[i] * C.side, ey = P[i][1] + ny[i] * ha[i] * C.side, fl = rnd(0.8, 2.6);
-      wx.moveTo(ex, ey); wx.lineTo(ex + nx[i] * fl * C.side + gauss() * 1.2, ey + ny[i] * fl * C.side + gauss() * 1.2);
+    // curled flaps: a corner of the lip peels up and over, some rolled into a little tube
+    for (const c of C.curls) {
+      const i = Math.min(N - 1, Math.max(0, c.i)), sg = c.side, edge = sg > 0 ? la[i] : lb[i];
+      if (edge < 0.6) continue;
+      const tx = ny[i] * C.side * 0 + (P[Math.min(N - 1, i + 1)][0] - P[Math.max(0, i - 1)][0]), ty = (P[Math.min(N - 1, i + 1)][1] - P[Math.max(0, i - 1)][1]);
+      const tl = Math.hypot(tx, ty) || 1, ux = tx / tl, uy = ty / tl, ox = nx[i] * sg, oy = ny[i] * sg;
+      const ex = P[i][0] + ox * edge, ey = P[i][1] + oy * edge, L = c.L, H = c.H;
+      const b0x = ex - ux * L / 2, b0y = ey - uy * L / 2, b1x = ex + ux * L / 2, b1y = ey + uy * L / 2;
+      const apx = ex + ox * H + ux * c.lean * L, apy = ey + oy * H + uy * c.lean * L;
+      wx.save();
+      wx.shadowColor = 'rgba(0,0,0,0.6)'; wx.shadowBlur = 2.2; wx.shadowOffsetX = 1; wx.shadowOffsetY = 1.5;
+      wx.fillStyle = 'rgb(242,242,242)';
+      wx.beginPath(); wx.moveTo(b0x, b0y);
+      wx.quadraticCurveTo(b0x + ox * H * 1.1, b0y + oy * H * 1.1, apx, apy);
+      wx.quadraticCurveTo(b1x + ox * H * 0.7, b1y + oy * H * 0.7, b1x, b1y); wx.closePath(); wx.fill();
+      wx.restore();
+      wx.strokeStyle = 'rgba(0,0,0,0.45)'; wx.lineWidth = 0.9;                // the crease where it folds back
+      wx.beginPath(); wx.moveTo(b0x, b0y); wx.lineTo(b1x, b1y); wx.stroke();
+      if (c.roll) {                                                            // rolled: a darker inner turn near the tip
+        wx.strokeStyle = 'rgba(40,40,40,0.55)'; wx.lineWidth = 0.7; wx.beginPath();
+        wx.moveTo(apx - ux * L * 0.18 - ox * H * 0.25, apy - uy * L * 0.18 - oy * H * 0.25);
+        wx.quadraticCurveTo(apx - ox * H * 0.6, apy - oy * H * 0.6, apx + ux * L * 0.2 - ox * H * 0.3, apy + uy * L * 0.2 - oy * H * 0.3); wx.stroke();
+      }
+    }
+    // fibres: in clumps and gaps along both lips, mostly short, now and then a long stray one, never quite straight
+    wx.strokeStyle = 'rgba(255,255,255,0.85)'; wx.lineWidth = 0.55; wx.beginPath();
+    for (let i = O + 1; i < N; i++) {
+      const dens = Math.pow(fbm(sd + 59, C.ss[i] / 9), 2) * 1.5;
+      for (const sg of [1, -1]) {
+        const e = sg > 0 ? la[i] : lb[i]; if (e < 0.7) continue;
+        let k = dens * (sg > 0 ? 1.2 : 0.7); while (k > 0) {
+          if (Math.random() < k) {
+            const f = rnd(0, 1), bx0 = P[i - 1][0] * (1 - f) + P[i][0] * f, by0 = P[i - 1][1] * (1 - f) + P[i][1] * f;
+            const ox = nx[i] * sg, oy = ny[i] * sg, sx = bx0 + ox * e, sy = by0 + oy * e;
+            const fl = 0.5 + 4.5 * Math.pow(Math.random(), 2.4), an = gauss() * 0.7, ca = Math.cos(an), sa = Math.sin(an);
+            const vx = ox * ca - oy * sa, vy = ox * sa + oy * ca;
+            wx.moveTo(sx, sy); wx.quadraticCurveTo(sx + vx * fl * 0.5 + gauss() * 0.6, sy + vy * fl * 0.5 + gauss() * 0.6, sx + vx * fl, sy + vy * fl);
+          }
+          k -= 1;
+        }
+      }
     }
     wx.stroke();
     // the gap itself
-    wx.fillStyle = 'rgb(0,0,0)'; poly(hw, hw);
+    wx.fillStyle = 'rgb(0,0,0)'; poly(gw, gw, 0);
   }
   function paintCrease(c) { for (const L of c) paintLine(L); }
   function syncCreases() {
