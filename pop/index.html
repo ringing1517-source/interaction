@@ -53,6 +53,24 @@ h1, .pulse { --breath: 0; --beat: 0; }
 .sg-speck { position: absolute; inset: 0; pointer-events: none;
   background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 848' width='600' height='848' preserveAspectRatio='none'><filter id='s' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='1' seed='11'/><feColorMatrix values='0 0 0 0 .918  0 0 0 0 .878  0 0 0 0 .804  0 0 0 -16 4.1'/></filter><rect width='600' height='848' filter='url(%23s)'/></svg>") 0 0 / 100% 100% no-repeat; }
 @media (prefers-reduced-motion: reduce) { .sg-breathe { animation: none; } }
+/* asleep: a quiet cue on the sheet until the first tap — two slow z's above the letters and a paper tag */
+.sg-sleep { position: absolute; inset: 0; z-index: 4; pointer-events: none; transition: opacity .5s; }
+.sg-sleep.off { opacity: 0; }
+.sg-sleep .zz { position: absolute; left: 33%; top: 7%; font: 700 clamp(20px, 3vw, 34px)/1 var(--mono); color: var(--vermilion);
+  text-shadow: 0 0 4px var(--paper), 0 0 8px var(--paper); }
+.sg-sleep .zz i { position: absolute; font-style: normal; opacity: 0; animation: sg-z 3.6s ease-in-out infinite; }
+.sg-sleep .zz i:nth-child(2) { left: .8em; top: -.9em; font-size: .72em; animation-delay: 1.2s; }
+.sg-sleep .zz i:nth-child(3) { left: 1.5em; top: -1.6em; font-size: .52em; animation-delay: 2.4s; }
+@keyframes sg-z { 0% { opacity: 0; transform: translate(0, 6px); } 30%, 60% { opacity: .9; } 100% { opacity: 0; transform: translate(6px, -10px); } }
+.sg-sleep .tag { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; white-space: nowrap;
+  padding: 7px 14px 7px 10px; border-radius: 999px; font: 700 13px/1.2 var(--sans); color: var(--ink); background: var(--mouth);
+  border: 1px solid var(--line); outline: 1px dashed var(--line); outline-offset: -4px; box-shadow: 0 6px 16px -8px rgba(58, 20, 13, .45); }
+.sg-sleep .tag b { width: 10px; height: 10px; border-radius: 50%; background: var(--vermilion); box-shadow: 0 0 0 0 rgba(211, 59, 34, .5); animation: sg-tap 1.8s ease-out infinite; }
+@keyframes sg-tap { 0% { box-shadow: 0 0 0 0 rgba(211, 59, 34, .55); } 100% { box-shadow: 0 0 0 12px rgba(211, 59, 34, 0); } }
+.sg-asleep { cursor: pointer; }
+.play.locked { opacity: .45; transition: opacity .6s; }
+@media (prefers-reduced-motion: reduce) { .sg-sleep .zz i { animation: none; opacity: .8; } .sg-sleep .tag b { animation: none; } }
+
 
 .info { min-width: 0; max-width: 470px; display: flex; flex-direction: column; gap: 24px; padding-top: 4px; }
 h1 { margin: 0; font-weight: 700; font-size: clamp(48px, 5.6vw, 72px); line-height: 1; letter-spacing: -.02em; color: var(--vermilion);
@@ -132,11 +150,14 @@ kbd { font: 500 11px var(--mono); min-width: 22px; padding: 1px 6px; text-align:
       <h1>편애</h1>
       <p class="sub"><span lang="ko">너라면, 뭐든 상관없어</span><span lang="zh">偏爱 · 只要是你的话，都可以</span></p>
     </header>
-    <p class="concept"><span lang="ko">가까운 사람에게 건네는 ‘상관없어~’는 <b>너라면 뭐든 괜찮다</b>는 뜨거운 편애입니다. 무료 폰트 잘난체를 획 단위로 나누어 서로를 감싸 안도록 굽히고 늘였고, 세 개의 ㅇ은 입이 되었습니다. 입을 누르면 ‘상관없어’가 터졌다가 한 글자씩 다시 뱉어지고, 다가가면 글자의 심장이 뜁니다.</span><span lang="zh">对亲近的人说的“상관없어~”，是<b>只要是你，什么都可以</b>的热情偏爱。以免费字体 잘난체 为基础，按笔画拆分，再弯曲、延展，让笔画彼此环抱；三个 ㅇ 变成了嘴巴。点一下嘴巴，“상관없어”先炸开，再一个字一个字吐出来；你靠近时，字的心会跳。</span></p>
+    <p class="concept"><span lang="ko">가까운 사람에게 건네는 ‘상관없어~’는 <b>너라면 뭐든 괜찮다</b>는 뜨거운 편애입니다. 무료 폰트 잘난체를 획 단위로 나누어 서로를 감싸 안도록 굽히고 늘였고, 세 개의 ㅇ은 입이 되었습니다. 처음엔 평범한 글자로 잠들어 있다가, 한 번 눌러 깨우면 서로를 안고 숨 쉬기 시작합니다. 입을 누르면 ‘상관없어’가 터졌다가 한 글자씩 다시 뱉어지고, 다가가면 글자의 심장이 뜁니다.</span><span lang="zh">对亲近的人说的“상관없어~”，是<b>只要是你，什么都可以</b>的热情偏爱。以免费字体 잘난체 为基础，按笔画拆分，再弯曲、延展，让笔画彼此环抱；三个 ㅇ 变成了嘴巴。一开始它以普通的字形睡着，点一下叫醒，它才相拥、开始呼吸。点一下嘴巴，“상관없어”先炸开，再一个字一个字吐出来；你靠近时，字的心会跳。</span></p>
     <div>
       <h2><span lang="ko">이렇게 놀아요</span><span lang="zh">玩法说明</span></h2>
       <ul class="plays">
-<li class="play" data-k="breath">
+<li class="play" data-k="wake">
+  <div class="tag">TAP</div>
+  <div class="txt"><h3><span lang="ko">깨우기</span><span lang="zh">叫醒它</span></h3><p><span lang="ko">처음 글자는 잠들어 있어요. 평범한 잘난체 그대로, 숨도 쉬지 않아요. 포스터를 한 번 톡 누르면 깨어나 획이 서로를 감싸 안고, 세 입이 ‘상관없어’ 하고 인사합니다. 그다음부터 아래 놀이가 모두 열려요.</span><span lang="zh">一开始字还睡着：只是普通的잘난체，也不呼吸。点一下海报，它就醒来，笔画彼此环抱，三张嘴说一声“상관없어”打招呼。之后，下面的玩法才全部打开。</span></p><button class="try" id="try-wake" type="button"><span lang="ko">깨우기</span><span lang="zh">叫醒它</span></button></div>
+</li><li class="play" data-k="breath">
   <div class="tag"><b class="pulse" aria-hidden="true"></b>BREATH</div>
   <div class="txt"><h3><span lang="ko">숨 쉬는 글자</span><span lang="zh">会呼吸的字</span></h3><p><span lang="ko">가만히 보고 있으면 주홍 글자가 5초에 한 번 천천히 들이쉬고 내쉬며 도톰해졌다 가늘어집니다. 이 페이지의 제목도 같이 숨 쉬어요.</span><span lang="zh">静静看着，朱红的字大约每 5 秒慢慢吸气、呼气一次，笔画随之变粗又变细。这一页的标题也跟着一起呼吸。</span></p></div>
 </li><li class="play" data-k="near">
@@ -159,7 +180,7 @@ kbd { font: 500 11px var(--mono); min-width: 22px; padding: 1px 6px; text-align:
   <div class="txt"><h3><span lang="ko">가만히 두기</span><span lang="zh">静静等待</span></h3><p><span lang="ko">8초 동안 아무것도 하지 않으면 세 입이 차례로 혼잣말을 시작합니다.</span><span lang="zh">8 秒不操作，三张嘴会依次开始自言自语。</span></p></div>
 </li><li class="play" data-k="replay">
   <div class="tag">REPLAY</div>
-  <div class="txt"><h3><span lang="ko">처음부터</span><span lang="zh">从头开始</span><span class="keys"><kbd>R</kbd></span></h3><p><span lang="ko">글자가 평범한 잘난체에서 다시 굽어 안기까지를 처음부터 봅니다.</span><span lang="zh">从普通的잘난체字形开始，重新看一遍笔画弯曲、相拥的过程。</span></p><button class="try" id="try-replay" type="button"><span lang="ko">다시 보기</span><span lang="zh">重播</span></button></div>
+  <div class="txt"><h3><span lang="ko">다시 재우기</span><span lang="zh">让它再睡</span><span class="keys"><kbd>R</kbd></span></h3><p><span lang="ko">글자를 다시 평범한 잘난체로 잠재웁니다. 한 번 더 눌러 깨우면 안기는 순간부터 다시 볼 수 있어요.</span><span lang="zh">让字重新变回普通的잘난체睡着。再点一下叫醒，就能从相拥的那一刻重新看。</span></p><button class="try" id="try-replay" type="button"><span lang="ko">다시 재우기</span><span lang="zh">让它再睡</span></button></div>
 </li>
       </ul>
     </div>
@@ -170,7 +191,7 @@ kbd { font: 500 11px var(--mono); min-width: 22px; padding: 1px 6px; text-align:
   </section>
 
   <div class="rule bottom">
-    <span class="hint"><span lang="ko">입을 누르면 말해요 · 꾹 누르면 더 꼭 안아요 · 마구 흔들어도 괜찮아요</span><span lang="zh">点嘴巴它会说话 · 按住它抱得更紧 · 怎么摇都没关系</span></span>
+    <span class="hint"><span lang="ko">톡 눌러 깨우면 · 입을 누르면 말해요 · 꾹 누르면 더 꼭 안아요</span><span lang="zh">点一下叫醒它 · 点嘴巴它会说话 · 按住它抱得更紧</span></span>
     <button type="button" class="replay" id="replay-foot">↻ REPLAY</button>
     <span>INTERACTIVE POSTER SERIES · 2026</span>
   </div>
@@ -319,7 +340,7 @@ class Component extends DCLogic {
     s.push('<circle class="sg-dot sg-np" cx="-99" cy="-99" r="0" style="fill:var(--letter);stroke:var(--bg)" stroke-width="1.5"></circle>');
     s.push('</svg>');
     stage.innerHTML = s.join('');
-    if (WEB) { var spk = document.createElement('div'); spk.className = 'sg-speck'; stage.appendChild(spk); stage.classList.add('sg-breathe'); }
+    if (WEB) { var spk = document.createElement('div'); spk.className = 'sg-speck'; stage.appendChild(spk); }
 
     var svg = stage.querySelector('svg.sg');
     var q = function (sel) { return [].slice.call(svg.querySelectorAll(sel)); };
@@ -339,17 +360,42 @@ class Component extends DCLogic {
     }
     setPalette(palKey);
 
-    var st = { h: reduce ? 1 : 0, v: 0, base: reduce ? 1 : 0, c: reduce ? 1 : 0, cT: reduce ? 1 : 0, hold: false, holdT: 0, speak: 0,
+    var st = { awake: false, wk: 0, h: 0, v: 0, base: 0, c: 0, cT: 0, hold: false, holdT: 0, speak: 0,
       x: 300, y: 424, tx: 300, ty: 424, s: 0, here: false, over: false, last: 0, dead: false, q: -1,
       f: 0, fv: 0, fw: -1, tr: 0, hd: 0, hk: 0, hp: 0, beat: 0, bw: -1, hw: -1, hmOn: false, calm: 0, agit: 0, px: 300, py: 424, dx: 0, dy: 0, kh: false, lastIn: 0, lastAuto: 0, nextAuto: 0, calmT: -1e9 };
     var timers = [], raf = 0, busy = { 1: false, 2: false, 3: false };
     function later(ms, fn) { var t = setTimeout(fn, ms); timers.push(t); return t; }
-    function intro() {
-      if (reduce) return;
-      st.base = 0; st.cT = 0; emit('replay');
-      later(900, function () { st.cT = 1; });
-      later(1150, function () { st.base = 1; });
+    // 잠: 평범한 잘난체 그대로, 쿠션도 숨도 맥도 없다. 한 번 톡 — 깨어나 서로를 안고, 세 입이 인사한다
+    var sleepEl = null;
+    if (WEB) {
+      sleepEl = document.createElement('div'); sleepEl.className = 'sg-sleep'; sleepEl.setAttribute('aria-hidden', 'true');
+      sleepEl.innerHTML = '<span class="zz"><i>Z</i><i>Z</i><i>Z</i></span><span class="tag"><b></b><span lang="ko">톡 눌러 깨우기</span><span lang="zh">点一下，叫醒它</span></span>';
+      stage.appendChild(sleepEl);
     }
+    function sleep() {
+      timers.forEach(function (t) { clearTimeout(t); }); timers = [];
+      st.awake = false; st.hold = false; st.speak = 0; st.calm = 0; st.base = 0; st.cT = 0;
+      busy[1] = busy[2] = busy[3] = false;
+      stage.classList.remove('sg-breathe'); stage.classList.add('sg-asleep');
+      if (sleepEl) sleepEl.classList.remove('off');
+      emit('sleep');
+    }
+    function wake(x, y) {
+      if (st.awake) return;
+      st.awake = true; st.lastIn = performance.now(); st.lastAuto = st.lastIn;
+      stage.classList.remove('sg-asleep');
+      if (sleepEl) sleepEl.classList.add('off');
+      if (x != null) ripple(x, y, true);
+      emit('wake');
+      if (reduce) { st.cT = 1; st.base = 1; return; }
+      later(120, function () { st.cT = 1; });                 // 쿠션 테가 먼저 번지고
+      later(380, function () { st.base = 1; });               // 획이 굽어 서로를 안는다
+      later(900, function () { if (WEB) stage.classList.add('sg-breathe'); });
+      later(1500, function () { speak(1); });                 // 세 입이 차례로 ‘상관없어’ — 인사
+      later(1880, function () { speak(2); });
+      later(2260, function () { speak(3); });
+    }
+    function intro() { sleep(); }
     function tick(now) {
       if (st.dead) return;
       var dt = Math.min(0.05, (now - (st.last || now)) / 1000); st.last = now;
@@ -369,11 +415,12 @@ class Component extends DCLogic {
       }
       // 숨: 주홍 글자가 느리게 들이쉬고 내쉰다 (약 5초에 한 번, 획이 양쪽으로 0 – 2.5px 도톰해짐)
       // 심장: 포인터가 다가오면 그 둘레의 획이 ‘두-근’ 두 번씩 뛴다. 꼭 누르면 더 빨리
+      st.wk += ((st.awake ? 1 : 0) - st.wk) * Math.min(1, dt * 1.4);
       if (!reduce) {
         var br = 0.5 - 0.5 * Math.cos(now / 5000 * 2 * Math.PI);
-        br = br * br * (3 - 2 * br);
+        br = br * br * (3 - 2 * br) * st.wk;
         var bw = Math.round(br * 5 * 4) / 4;            // 0.25 단위로만 바꿔 다시 그리는 횟수를 줄인다
-        st.hk += ((st.here ? 1 : 0) - st.hk) * Math.min(1, dt * 2.5);
+        st.hk += ((st.here && st.awake ? 1 : 0) - st.hk) * Math.min(1, dt * 2.5);
         var bpm = st.hold ? 104 : st.over ? 88 : 72;
         st.hp = (st.hp + dt * bpm / 60) % 1;
         var g1 = (st.hp - 0.06) / 0.05, g2 = (st.hp - 0.27) / 0.06;
@@ -389,7 +436,7 @@ class Component extends DCLogic {
       }
       st.agit *= Math.exp(-dt / 0.7);
       if (!st.lastIn) { st.lastIn = now; st.lastAuto = now - 11000; }
-      if (!reduce && st.base >= 1 && now - st.lastIn > 8000 && now - st.lastAuto > 11000) {   // 혼잣말: 세 입이 차례로
+      if (!reduce && st.awake && st.base >= 1 && now - st.lastIn > 8000 && now - st.lastAuto > 11000) {   // 혼잣말: 세 입이 차례로
         st.lastAuto = now; st.nextAuto = 3; emit('idle');
         speak(1);
         later(2600, function () { if (performance.now() - st.lastIn > 8000) speak(2); });
@@ -405,7 +452,7 @@ class Component extends DCLogic {
       var k = Math.min(N - 2, Math.floor(x)), t = Math.round((x - k) * 200) / 200, cop = Math.round(st.c * 100) / 100;
       if (t >= 1) { k = Math.min(N - 2, k + 1); t = x - k > 0.004 ? Math.round((x - k) * 200) / 200 : 0; }
       st.x += (st.tx - st.x) * Math.min(1, dt * 16); st.y += (st.ty - st.y) * Math.min(1, dt * 16);
-      st.s += ((st.here ? 1 + 0.6 * p : 0) - st.s) * Math.min(1, dt * 9);
+      st.s += ((st.here && st.awake ? 1 + 0.6 * p : 0) - st.s) * Math.min(1, dt * 9);
       for (var i = 0; i < N; i++) {
         var fr = frames[i], on = i === k || (i === k + 1 && t > 0.004), op = i === k + 1 ? t : 1;
         var cv = (i === k && t < 0.5) || (i === k + 1 && t >= 0.5);      // 쿠션·선은 한 장만 — 겹쳐 비치며 어긋나지 않게
@@ -461,14 +508,14 @@ class Component extends DCLogic {
     }
     function soothe() {                              // 달램: 세 입이 돌림노래로 말하고 더 꼭 안는다
       var now = performance.now();
-      if (st.base < 1 || now - st.calmT < 7000) return;
+      if (!st.awake || st.base < 1 || now - st.calmT < 7000) return;
       st.calmT = now; st.agit = 0; st.calm = 0.55; emit('soothe');
       ripple(st.tx, st.ty, true);
       speak(1); later(380, function () { speak(2); }); later(760, function () { speak(3); });
       later(3200, function () { st.calm = 0; });
     }
-    function startHold(x, y) { if (st.hold) return; st.hold = true; st.holdT = performance.now(); ripple(x, y); emit('hold'); }
-    function onDown(e) { onMove(e); startHold(st.tx, st.ty); try { svg.setPointerCapture(e.pointerId); } catch (err) {} }
+    function startHold(x, y) { if (st.hold || !st.awake) return; st.hold = true; st.holdT = performance.now(); ripple(x, y); emit('hold'); }
+    function onDown(e) { onMove(e); if (!st.awake) { wake(st.tx, st.ty); return; } startHold(st.tx, st.ty); try { svg.setPointerCapture(e.pointerId); } catch (err) {} }
     function letGo() { if (!st.hold) return; if (st.f > 0.45) for (var n = 0; n < 3; n++) wobble(n, true, 60 + n * 90); st.hold = false; emit('release'); }
     function onUp(e) { letGo(); if (e.pointerType === 'touch' && st.here) { st.here = false; emit('near', false); } }
     function onLeave() { letGo(); if (st.here) { st.here = false; emit('near', false); } }
@@ -529,13 +576,13 @@ class Component extends DCLogic {
     var WOB = [{ transform: 'scale(1)' }, { transform: 'scale(1.1,.88)', offset: .2 }, { transform: 'scale(.93,1.08)', offset: .42 },
       { transform: 'scale(1.04,.97)', offset: .64 }, { transform: 'scale(.99,1.01)', offset: .84 }, { transform: 'scale(1)' }];
     function wobble(n, big, delay) {                 // 입을 스치면·꼭 안았다 놓으면 입술이 몰랑 흔들린다
-      if (reduce || busy[n + 1]) return;
+      if (reduce || busy[n + 1] || !st.awake) return;
       var o = { duration: big ? 820 : 640, delay: delay || 0, easing: 'ease-out' };
       lipJ(n, WOB, o, big ? 1 : 0.7);
       var h = holes[n]; anim(h, soft(WOB, big ? 1.3 : 0.9), o);
     }
     function speak(m) {
-      if (busy[m] || st.base < 1) return;
+      if (busy[m] || !st.awake || st.base < 1) return;
       busy[m] = true;
       var mo = D.mouths[m - 1], hole = holes[m - 1], S = syl[m], kk;
       if (reduce) {
@@ -612,10 +659,10 @@ class Component extends DCLogic {
     }
     hits.forEach(function (el) {
       var m = +el.getAttribute('data-m');
-      el.addEventListener('pointerdown', function (e) { e.stopPropagation(); onMove(e); speak(m); });
+      el.addEventListener('pointerdown', function (e) { e.stopPropagation(); onMove(e); if (!st.awake) { wake(st.tx, st.ty); return; } speak(m); });
       el.addEventListener('pointerenter', function () { st.over = true; wobble(m - 1, false); emit('hover', m); });
       el.addEventListener('pointerleave', function () { st.over = false; });
-      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); speak(m); } });
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!st.awake) wake(); else speak(m); } });
     });
     var rp = svg.querySelector('.sg-replay');
     rp.addEventListener('pointerdown', function (e) { e.stopPropagation(); intro(); });
@@ -629,6 +676,7 @@ class Component extends DCLogic {
       var t = e.target && e.target.classList;
       if (t && (t.contains('sg-hit') || t.contains('sg-replay')) && (e.key === ' ' || e.key === 'Enter')) return;
       st.lastIn = performance.now();
+      if (!st.awake && (e.key === '1' || e.key === '2' || e.key === '3' || e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); wake(); return; }
       if (e.key === '1' || e.key === '2' || e.key === '3') speak(+e.key);
       else if (e.key === 'r' || e.key === 'R') intro();
       else if (e.key === ' ') { e.preventDefault(); if (!e.repeat) startHold(st.tx, st.ty); }
@@ -636,7 +684,7 @@ class Component extends DCLogic {
     function onKeyUp(e) { if (e.key === ' ') letGo(); }
     document.addEventListener('keydown', onKey); document.addEventListener('keyup', onKeyUp);
 
-    intro();
+    sleep();
     raf = requestAnimationFrame(tick);
     // 시리즈: 다른 장이 앞에 있거나, 탭이 뒤에 있거나, 휴대폰에서 포스터가 화면 밖이면 숨도 맥도 멈춘다
     window.addEventListener('sg-run', function (e) {
@@ -650,6 +698,9 @@ class Component extends DCLogic {
       speak: speak,
       soothe: soothe,
       replay: intro,
+      wake: function () { wake(); },
+      sleep: sleep,
+      awake: function () { return st.awake; },
       wobble: function (n) { wobble(n, false); },
       hold: function (on) { st.lastIn = performance.now(); if (on) startHold(300, 424); else letGo(); },
       destroy: function () { document.removeEventListener('keydown', onKey); document.removeEventListener('keyup', onKeyUp); st.dead = true; cancelAnimationFrame(raf); timers.forEach(function (t) { clearTimeout(t); }); stage.innerHTML = ''; }
@@ -663,6 +714,8 @@ class Component extends DCLogic {
   var offT = {}, speaking = 0;
   function on(k, ms) { var li = row[k]; if (!li) return; li.classList.add('on'); clearTimeout(offT[k]); if (ms) offT[k] = setTimeout(function () { li.classList.remove('on'); }, ms); }
   function off(k) { var li = row[k]; if (li) { clearTimeout(offT[k]); li.classList.remove('on'); } }
+  // 잠든 동안 깨우기 말고는 흐리게 — 깨우면 모두 열린다
+  function lock(v) { document.querySelectorAll('.play').forEach(function (li) { if (li.getAttribute('data-k') !== 'wake') li.classList.toggle('locked', v); }); }
   // 포스터 → 페이지: 지금 일어난 일의 줄에 불이 들어온다
   var hb = document.getElementById('try-hold');
   function onEvent(type, d) {
@@ -674,6 +727,8 @@ class Component extends DCLogic {
     else if (type === 'soothe') on('soothe', 3400);
     else if (type === 'idle') on('idle', 6500);
     else if (type === 'replay') on('replay', 1800);
+    else if (type === 'wake') { on('wake', 2600); lock(false); }
+    else if (type === 'sleep') { on('replay', 1400); lock(true); }
     else if (type === 'near') { if (d) on('near'); else off('near'); }
   }
   // 포스터의 숨과 맥을 페이지가 함께 쉰다
@@ -704,15 +759,18 @@ class Component extends DCLogic {
 
   // 페이지 → 포스터
   var holding = false;
-  function hold(v) { if (holding === v) return; holding = v; if (api()) api().hold(v); }
+  function hold(v) { if (holding === v) return; holding = v; if (api()) { if (v && !api().awake()) { api().wake(); holding = false; return; } api().hold(v); } }
+  // 잠든 채로 놀이 버튼을 누르면: 먼저 깨우고, 인사가 끝난 뒤 그 놀이를 한다
+  function awakeThen(fn) { if (!api()) return; if (api().awake()) fn(); else { api().wake(); setTimeout(fn, 3200); } }
+  document.getElementById('try-wake').addEventListener('click', function () { if (api()) api().wake(); });
   hb.addEventListener('pointerdown', function (e) { e.preventDefault(); try { hb.setPointerCapture(e.pointerId); } catch (err) {} hold(true); });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { hb.addEventListener(ev, function () { hold(false); }); });
   hb.addEventListener('keydown', function (e) { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); hold(true); } });
   hb.addEventListener('keyup', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hold(false); } });
   document.querySelectorAll('.mouths .try').forEach(function (b) {
-    b.addEventListener('click', function () { if (api()) api().speak(+b.getAttribute('data-m')); });
+    b.addEventListener('click', function () { awakeThen(function () { api().speak(+b.getAttribute('data-m')); }); });
   });
-  document.getElementById('try-soothe').addEventListener('click', function () { if (api()) api().soothe(); });
+  document.getElementById('try-soothe').addEventListener('click', function () { awakeThen(function () { api().soothe(); }); });
   ['try-replay', 'replay-foot'].forEach(function (id) { document.getElementById(id).addEventListener('click', function () { if (api()) api().replay(); }); });
   // 입에 관한 줄에 손을 올리면 포스터의 입술이 먼저 반응한다
   ['speak', 'hover'].forEach(function (k) {
