@@ -199,7 +199,7 @@ kbd { font: 500 11px var(--mono); min-width: 22px; padding: 1px 6px; text-align:
   <div class="txt"><h3><span lang="ko">다가가기</span><span lang="zh">靠近</span></h3><p><span lang="ko">포인터를 포스터 위로 가져가면 그 둘레의 글자가 ‘두-근’ 하고 심장처럼 뜁니다. 입 위에서는 조금 빨라지고, 꾹 누르면 더 빨라져요.</span><span lang="zh">把指针移到海报上，指针周围的字会像心脏一样“扑通、扑通”地跳；停在嘴巴上时稍快，按住时更快。</span></p></div>
 </li><li class="play" data-k="hold">
   <div class="tag">HOLD</div>
-  <div class="txt"><h3><span lang="ko">꾹 누르기</span><span lang="zh">长按</span><span class="keys"><kbd>Space</kbd></span></h3><p><span lang="ko">빈 곳을 1초쯤 누르고 있으면 주홍이 번져 점선까지 덮고, 노란 입술은 도톰히 부풀어 파르르 떱니다. 손을 떼면 튕기듯 돌아와요.</span><span lang="zh">在空白处按住约 1 秒，朱红会扩散到虚线为止，黄色嘴唇鼓起来微微发抖。松手后弹回原样。</span></p><button class="try" id="try-hold" type="button"><span lang="ko">꾹 눌러 보기</span><span lang="zh">按住试试</span></button></div>
+  <div class="txt"><h3><span lang="ko">꾹 누르기</span><span lang="zh">长按</span><span class="keys"><kbd>Space</kbd></span></h3><p><span lang="ko">빈 곳을 1초쯤 누르고 있으면 주홍이 번져 점선까지 덮고, 노란 입술은 도톰히 부풀어 파르르 떱니다. 입 속 작은 글자들은 안으로 오그라들며 바들바들 떨어요. 손을 떼면 튕기듯 돌아오며 세 입이 한꺼번에 ‘상관없어’를 터뜨립니다.</span><span lang="zh">在空白处按住约 1 秒，朱红会扩散到虚线为止，黄色嘴唇鼓起来微微发抖，嘴里的小字向内缩紧、不停颤抖。松手后弹回原样，三张嘴一起把“상관없어”喷出来。</span></p><button class="try" id="try-hold" type="button"><span lang="ko">꾹 눌러 보기</span><span lang="zh">按住试试</span></button></div>
 </li><li class="play" data-k="speak">
   <div class="tag">CLICK</div>
   <div class="txt"><h3><span lang="ko">입 누르기</span><span lang="zh">点嘴巴</span><span class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span></h3><p><span lang="ko">노란 테의 입 하나를 누르면 입 속의 ‘상관없어’가 곧장 색종이로 터집니다. 그다음 음절이 하나씩 입에서 비집고 나와 통통 튀며 제자리에 앉아요.</span><span lang="zh">点一下黄色的嘴，嘴里的“상관없어（没关系）”会立刻炸成彩纸，然后音节一个个从嘴里挤出来，蹦跳着回到原位。</span></p><div class="mouths"><button class="try mouth" id="try-m1" type="button" data-m="1" aria-label="1번 입 말하기"><i></i>1</button><button class="try mouth" id="try-m2" type="button" data-m="2" aria-label="2번 입 말하기"><i></i>2</button><button class="try mouth" id="try-m3" type="button" data-m="3" aria-label="3번 입 말하기"><i></i>3</button></div></div>
@@ -533,6 +533,22 @@ class Component extends DCLogic {
         if (dcy !== st.dcy) { st.dcy = dcy; dot.setAttribute('cy', dcy); }
         if (dr !== st.dr) { st.dr = dr; dot.setAttribute('r', dr); }
       }
+      // 꾹 누르는 동안: 세 입 속 작은 글자가 입 한가운데로 오그라들며 바들바들 떤다. 떼면 톡 풀린다
+      var skT = st.hold && st.awake ? Math.min(1, (now - st.holdT) / 900) : 0;
+      st.sk = (st.sk || 0) + (skT - (st.sk || 0)) * Math.min(1, dt * (st.hold ? 7 : 12));
+      if (st.sk > 0.003 || st.skOn) {
+        var se = st.sk * st.sk * (3 - 2 * st.sk), amp = reduce ? 0 : (st.hold ? 0.6 + 2.6 * se : 2 * se);
+        for (var hm = 1; hm <= 3; hm++) {
+          var smo = D.mouths[hm - 1], ssc = (1 - 0.3 * se).toFixed(3);
+          for (var hk2 = 0; hk2 < 4; hk2++) {
+            var sg = syl[hm][hk2], sy = D.syl[hm][hk2], ph = now * 0.001 * (38 + hk2 * 7 + hm * 5);
+            if (st.sk <= 0.003) { sg.removeAttribute('transform'); continue; }
+            var jx = (amp * Math.sin(ph + hk2 * 1.9 + hm)).toFixed(2), jy = (amp * Math.cos(ph * 1.13 + hk2 * 2.7)).toFixed(2), jr = (amp * 1.6 * Math.sin(ph * 0.87 + hm * 2.1 + hk2)).toFixed(2);
+            sg.setAttribute('transform', 'translate(' + jx + ' ' + jy + ') translate(' + smo.cx + ' ' + smo.cy + ') scale(' + ssc + ') translate(' + (-smo.cx) + ' ' + (-smo.cy) + ') rotate(' + jr + ' ' + sy.x + ' ' + sy.y + ')');
+          }
+        }
+        st.skOn = st.sk > 0.003;
+      }
       var sq = Math.round(Math.min(1.2, Math.max(0, st.f)) * 50) / 50, tr = 0;
       if (st.hold && st.f > 0.7 && !reduce) tr = Math.round(Math.sin(now * 0.045) * 4) / 4;   // 꼭 안으면 입술이 오므라들며 파르르
       if (sq !== st.q || tr !== st.tr) {
@@ -578,7 +594,15 @@ class Component extends DCLogic {
     }
     function startHold(x, y) { if (st.hold || !st.awake) return; st.hold = true; st.holdT = performance.now(); ripple(x, y); emit('hold'); }
     function onDown(e) { onMove(e); if (!st.awake) { wake(st.tx, st.ty); return; } startHold(st.tx, st.ty); try { svg.setPointerCapture(e.pointerId); } catch (err) {} }
-    function letGo() { if (!st.hold) return; if (st.f > 0.45) for (var n = 0; n < 3; n++) wobble(n, true, 60 + n * 90); st.hold = false; emit('release'); }
+    function letGo() {
+      if (!st.hold) return;
+      var held = performance.now() - st.holdT;
+      st.hold = false;
+      if (held > 350 && st.awake && st.base >= 1) {             // 꾹 눌렀다 놓으면: 세 입이 한꺼번에 ‘상관없어’를 터뜨린다
+        speak(1); later(110, function () { speak(2); }); later(220, function () { speak(3); });
+      } else if (st.f > 0.45) for (var n = 0; n < 3; n++) wobble(n, true, 60 + n * 90);
+      emit('release');
+    }
     function onUp(e) { letGo(); if (e.pointerType === 'touch' && st.here) { st.here = false; emit('near', false); } }
     function onLeave() { letGo(); if (st.here) { st.here = false; emit('near', false); } }
     svg.addEventListener('pointermove', onMove); svg.addEventListener('pointerdown', onDown);
