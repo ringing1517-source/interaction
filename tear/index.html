@@ -116,7 +116,7 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
 
   <div class="dock with-ctl">
   <figure class="stage" id="poster" tabindex="0" role="img"
-       aria-label="포스터 꿰매도 · 海报《꿰매도》：在海报上任意方向滑动让纸变皱；从撕口或裂纹上从右往左滑动撕开，从左往右滑动合上。键盘可用左右方向键。">
+       aria-label="포스터 꿰매도 · 海报《꿰매도》：在海报上任意方向滑动会把纸擦出裂纹；从撕口或裂纹上从右往左滑动撕开，从左往右滑动合上。键盘可用左右方向键。">
     <canvas id="cv"></canvas>
     <div class="tear-hint" id="tearHint" aria-hidden="true"><span class="rail"><i></i></span><span class="ring"></span><span class="lbl"></span></div>
     <div class="load" id="loading">LOADING…</div>
@@ -133,13 +133,13 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
       <h1>꿰매도</h1>
       <p class="sub"><span lang="ko">한번 찢어진 것은 꿰매도 처음으로 돌아갈 수 없다</span><span lang="zh">即使缝上 · 破裂的东西即使缝上，也无法回到当初</span></p>
     </header>
-    <p class="concept"><span lang="ko">한때 가까웠던 사이의 ‘상관없어.’는 단절, 곧 결별입니다. 흑백의 강한 대비와 길게 늘인 ㅇ으로 차가운 거리를 만들었습니다. 찢긴 틈을 따라 밀면 종이가 찢어지고, 반대로 밀면 다시 <b>꿰매어</b> 붙습니다. 하지만 문지른 구김은 그대로 남습니다. 한번 찢어진 것은 꿰매도 처음으로 돌아가지 않으니까요.</span><span lang="zh">曾经亲近的人之间的一句“상관없어。”，是断绝，也就是决裂。黑白的强烈对比和被拉长的 ㅇ 拉开了冰冷的距离。顺着裂缝推，纸会撕开；反方向推，又会被<b>缝</b>回去。但揉出的皱痕会一直留着——破裂的东西即使缝上，也回不到当初。</span></p>
+    <p class="concept"><span lang="ko">한때 가까웠던 사이의 ‘상관없어.’는 단절, 곧 결별입니다. 흑백의 강한 대비와 길게 늘인 ㅇ으로 차가운 거리를 만들었습니다. 찢긴 틈을 따라 밀면 종이가 찢어지고, 반대로 밀면 다시 <b>꿰매어</b> 붙습니다. 하지만 문질러 갈라진 금은 그대로 남습니다. 한번 찢어진 것은 꿰매도 처음으로 돌아가지 않으니까요.</span><span lang="zh">曾经亲近的人之间的一句“상관없어。”，是断绝，也就是决裂。黑白的强烈对比和被拉长的 ㅇ 拉开了冰冷的距离。顺着裂缝推，纸会撕开；反方向推，又会被<b>缝</b>回去。但擦出的裂纹会一直留着——破裂的东西即使缝上，也回不到当初。</span></p>
     <div>
       <h2><span lang="ko">이렇게 놀아요</span><span lang="zh">玩法说明</span></h2>
       <ul class="plays">
 <li class="play" data-k="crumple">
   <div class="tag">RUB</div>
-  <div class="txt"><h3><span lang="ko">문질러 구기기</span><span lang="zh">揉皱</span></h3><p><span lang="ko">포스터 위를 아무 방향으로나 문지르면 손이 닿은 자리부터 주름이 번져 종이가 점점 구겨집니다.</span><span lang="zh">在海报上往任意方向来回滑动，褶皱会从手碰到的地方向外扩散，纸越来越皱。</span></p></div>
+  <div class="txt"><h3><span lang="ko">문질러 갈라뜨리기</span><span lang="zh">擦出裂纹</span></h3><p><span lang="ko">포스터 위를 아무 방향으로나 문지르면 손이 지나간 자리마다 종이가 작게 찢어져 금이 갑니다. 문지를수록 금은 늘어나고 길어지며 가지를 칩니다.</span><span lang="zh">在海报上往任意方向来回滑动，手经过的地方纸会被一点点撕开，裂出细纹。擦得越多，裂纹越多、越长，还会分岔。</span></p></div>
 </li><li class="play" data-k="tear">
   <div class="tag">TEAR</div>
   <div class="txt"><h3><span lang="ko">찢기</span><span lang="zh">撕开</span><span class="keys"><kbd>←</kbd></span></h3><p><span lang="ko">처음에는 포스터 오른쪽, 빨간 점이 깜빡이는 찢긴 끝을 누른 채 왼쪽으로 밀면 손이 지나간 만큼만 금을 따라 찢어집니다. 손을 떼면 그 자리에 멈춰요.</span><span lang="zh">第一次从海报右侧红点闪烁的撕口处按住，往左推，手推到哪里，纸就顺着裂纹撕到哪里；松手就停在那里。</span></p><div class="tries"><button class="try" id="btnTear" type="button"><span lang="ko">한 번에 찢기</span><span lang="zh">一把撕开</span></button></div></div>
@@ -147,8 +147,8 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
   <div class="tag">SEW</div>
   <div class="txt"><h3><span lang="ko">꿰매기</span><span lang="zh">缝上</span><span class="keys"><kbd>→</kbd></span></h3><p><span lang="ko">같은 자리에서 왼쪽에서 오른쪽으로 밀면 찢긴 틈이 다시 붙습니다.</span><span lang="zh">在同一处从左往右推，撕开的缝又会合上。</span></p><div class="tries"><button class="try" id="btnSew" type="button"><span lang="ko">다시 붙이기</span><span lang="zh">合上</span></button></div></div>
 </li><li class="play" data-k="flat">
-  <div class="tag">FLATTEN</div>
-  <div class="txt"><h3><span lang="ko">펴기</span><span lang="zh">抚平</span></h3><p><span lang="ko">구김은 저절로 펴지지 않습니다. 누르면 종이가 다시 판판해져요.</span><span lang="zh">褶皱不会自己消失。按一下，纸重新变得平整。</span></p><div class="tries"><button class="try" id="btnFlat" type="button"><span lang="ko">판판하게 펴기</span><span lang="zh">抚平</span></button></div></div>
+  <div class="tag">MEND</div>
+  <div class="txt"><h3><span lang="ko">금 메우기</span><span lang="zh">抹去裂纹</span></h3><p><span lang="ko">갈라진 금은 저절로 아물지 않습니다. 누르면 금이 메워져요.</span><span lang="zh">裂纹不会自己愈合。按一下，裂纹被抹去。</span></p><div class="tries"><button class="try" id="btnFlat" type="button"><span lang="ko">금 메우기</span><span lang="zh">抹去裂纹</span></button></div></div>
 </li>
       </ul>
     </div>
@@ -159,7 +159,7 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
   </section>
 
   <div class="rule bottom">
-    <span class="hint"><span lang="ko">문지르면 구겨지고 · ← 찢고 · → 꿰매고 · 그래도 처음으로는 돌아가지 않아요</span><span lang="zh">揉会皱 · ← 撕开 · → 缝上 · 却回不到当初</span></span>
+    <span class="hint"><span lang="ko">문지르면 갈라지고 · ← 찢고 · → 꿰매고 · 그래도 처음으로는 돌아가지 않아요</span><span lang="zh">一擦就裂 · ← 撕开 · → 缝上 · 却回不到当初</span></span>
     <span class="meter" aria-live="polite"><span lang="ko">찢김</span><span lang="zh">撕开</span> <b id="meterFoot">0%</b></span>
     <button type="button" class="foot-btn" id="reset-foot">↻ RESET</button>
     <span>INTERACTIVE POSTER SERIES · 2026</span>
@@ -236,14 +236,14 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
     cv.width = Math.max(1, Math.round(r.width * d)); cv.height = Math.max(1, Math.round(r.height * d)); draw();
   }
 
-  // ---- crumpling (unchanged from the original poster) ----
+  // ---- rubbing: the paper rips into little torn cracks (they stay, just like the tear's scar) ----
   const WW = 764, WH = 1080;
   const PAPER = { l: 0.0229, t: 0.0227, r: 0.9751, b: 0.9838 };
   const PX0 = WW * PAPER.l, PX1 = WW * PAPER.r, PY0 = WH * PAPER.t, PY1 = WH * PAPER.b;
   const wc = document.createElement('canvas'); wc.width = WW; wc.height = WH;
   const wx = wc.getContext('2d');
   const LIGHT = Math.atan2(-0.65, -0.55);
-  const MAX_CREASES = 900, CHECK = 80;
+  const MAX_CREASES = 320, CHECK = 40;
   let creases = [], drawn = 0, checkpoints = [];
   function blank() { wx.globalCompositeOperation = 'source-over'; wx.fillStyle = 'rgb(128,128,128)'; wx.fillRect(0, 0, WW, WH); }
   function flatten() { creases = []; drawn = 0; checkpoints = []; travel = 0; nextAt = 10; blank(); }
@@ -257,59 +257,59 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
     return pts;
   }
   function line(pts, depth, w, taper) { return { pts, depth, w, taper: !!taper, ridge: Math.random() < 0.5 ? 1 : -1 }; }
-  function makeCrease(u, v, swipeDir, n) {
-    const depth = Math.min(1, rnd(0.3, 0.55) + n * 0.0015) * rnd(0.6, 1.15);
-    const fx = u * WW, fy = v * WH;
-    const cl = (x, y) => [Math.min(PX1, Math.max(PX0, x)), Math.min(PY1, Math.max(PY0, y))];
-    const contact = () => cl(fx + gauss() * 22, fy + gauss() * 22);
-    const outward = () => Math.random() < 0.35 ? swipeDir + gauss() * 0.7 : Math.random() * Math.PI * 2;
-    const r = Math.random(), lines = [];
-    if (r < 0.32) {
-      const [x, y] = contact(), len = powLen(90, 380, 1.5);
-      lines.push(line(polyline(x, y, outward(), len, Math.floor(rnd(1, 5)), 0.3), depth, rnd(5, 9) + len * 0.035, true));
-    } else if (r < 0.52) {
-      const [x, y] = contact(), k = 3 + Math.floor(Math.random() * 4);
-      let a = Math.random() * Math.PI * 2;
-      for (let i = 0; i < k; i++) {
-        a += (Math.PI * 2 / k) * rnd(0.5, 1.5);
-        const len = powLen(40, 220, 1.6);
-        lines.push(line(polyline(x, y, a, len, Math.floor(rnd(0, 3)), 0.35), depth * rnd(0.5, 0.9), rnd(4, 7) + len * 0.04, true));
-      }
-    } else if (r < 0.85) {
-      const ra = Math.random() * Math.PI * 2, dist = 30 + Math.abs(gauss()) * 170;
-      const [x, y] = cl(fx + Math.cos(ra) * dist, fy + Math.sin(ra) * dist);
-      const a = ra + Math.PI / 2 + gauss() * 0.6, len = powLen(30, 170, 1.5);
-      lines.push(line(polyline(x - Math.cos(a) * len / 2, y - Math.sin(a) * len / 2, a, len, Math.floor(rnd(0, 3)), 0.4),
-                      depth * rnd(0.45, 0.85) * Math.exp(-dist / 220), rnd(3, 6) + len * 0.04, false));
-    } else {
-      const [x, y] = contact(), a = Math.random() * Math.PI * 2, len = powLen(15, 70, 2);
-      lines.push(line(polyline(x - Math.cos(a) * len / 2, y - Math.sin(a) * len / 2, a, len, Math.floor(rnd(0, 2)), 0.5), depth * rnd(0.6, 1), rnd(3, 5), false));
-    }
-    return lines;
+  // ---- rubbing rips the paper: small torn cracks with a dark gap, a lifted white fibrous lip and a thin shadow ----
+  // drawn on a mid-grey sheet and laid over the poster in hard-light: black = the gap, white = torn paper fibres
+  function jag(x, y, ang, len, rough) {
+    const pts = [[x, y]]; let a = ang, run = 0;
+    while (run < len) { const st = rnd(3.5, 7.5); a += gauss() * rough; x += Math.cos(a) * st; y += Math.sin(a) * st; run += st; pts.push([x, y]); a += (ang - a) * 0.18; }
+    return pts;
   }
-  function paintLine(L) {
-    const P = L.pts; let total = 0; const segLen = [];
-    for (let i = 1; i < P.length; i++) { const l = Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); segLen.push(l); total += l; }
-    let run = 0;
-    for (let i = 1; i < P.length; i++) {
-      const [x0, y0] = P[i - 1], [x1, y1] = P[i], sl = segLen[i - 1], ang = Math.atan2(y1 - y0, x1 - x0);
-      const facing = (Math.cos(ang + Math.PI / 2 - LIGHT) > 0 ? 1 : -1) * L.ridge;
-      const wS = L.taper ? L.w * (1 - 0.6 * (run + sl / 2) / total) : L.w, wL = wS * 0.55, steps = Math.max(2, Math.round(sl / 16));
-      wx.save(); wx.translate(x0, y0); wx.rotate(ang);
-      for (let s = 0; s < steps; s++) {
-        const a0 = s / steps * sl, a1 = (s + 1) / steps * sl + 0.6;
-        const tm = (run + (a0 + a1) / 2) / total, a = L.depth * (L.taper ? Math.min(1, tm * 8) * (1 - tm) ** 1.3 : Math.sin(Math.PI * tm) ** 0.8);
-        let g = wx.createLinearGradient(0, 0, 0, -facing * wS);
-        g.addColorStop(0, 'rgba(0,0,0,' + (0.55 * a) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
-        wx.fillStyle = g; wx.fillRect(a0, facing > 0 ? -wS : 0, a1 - a0, wS);
-        g = wx.createLinearGradient(0, 0, 0, facing * wL);
-        g.addColorStop(0, 'rgba(255,255,255,' + (0.42 * a) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
-        wx.fillStyle = g; wx.fillRect(a0, facing > 0 ? 0 : -wL, a1 - a0, wL);
-        wx.fillStyle = 'rgba(0,0,0,' + (0.5 * a) + ')'; wx.fillRect(a0, -0.6, a1 - a0, 1.2);
-      }
-      wx.restore();
-      run += sl;
+  function crack(pts, w, side) { return { pts, w, side, seed: Math.random() }; }
+  function makeCrease(u, v, swipeDir, n) {
+    const fx = u * WW, fy = v * WH;
+    const cl = (x, y) => [Math.min(PX1 - 4, Math.max(PX0 + 4, x)), Math.min(PY1 - 4, Math.max(PY0 + 4, y))];
+    const [x, y] = cl(fx + gauss() * 20, fy + gauss() * 20);
+    // the paper splits mostly across the direction it is dragged, sometimes any way at all
+    const ang = Math.random() < 0.7 ? swipeDir + Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1) + gauss() * 0.5 : Math.random() * Math.PI * 2;
+    const len = powLen(22, 130, 1.7) * (1 + Math.min(0.6, n * 0.004)), w = rnd(1.3, 2.6) + len * 0.012;
+    const main = jag(x - Math.cos(ang) * len * 0.4, y - Math.sin(ang) * len * 0.4, ang, len, 0.55);
+    const out = [crack(main, w, Math.random() < 0.5 ? 1 : -1)];
+    for (let b = 0; b < 2; b++) if (Math.random() < 0.45 && main.length > 4) {
+      const p = main[Math.floor(rnd(0.25, 0.8) * main.length)], ba = ang + (Math.random() < 0.5 ? 1 : -1) * rnd(0.5, 1.1);
+      out.push(crack(jag(p[0], p[1], ba, len * rnd(0.22, 0.5), 0.6), w * rnd(0.45, 0.7), Math.random() < 0.5 ? 1 : -1));
     }
+    return out;
+  }
+  function paintLine(C) {
+    const P = C.pts, N = P.length; if (N < 2) return;
+    const nx = [], ny = [], hw = [], ha = [], hb = [];
+    for (let i = 0; i < N; i++) {
+      const p0 = P[Math.max(0, i - 1)], p1 = P[Math.min(N - 1, i + 1)], dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy) || 1;
+      nx.push(-dy / l); ny.push(dx / l);
+      const t = i / (N - 1), tp = Math.pow(Math.sin(Math.PI * t), 0.7);
+      const g = C.w * tp * rnd(0.55, 1.3);
+      hw.push(g); ha.push(g + tp * rnd(0.9, 2.6)); hb.push(g + tp * rnd(0.2, 0.9));
+    }
+    const poly = (wa, wb) => {
+      wx.beginPath();
+      for (let i = 0; i < N; i++) wx.lineTo(P[i][0] + nx[i] * wa[i] * C.side, P[i][1] + ny[i] * wa[i] * C.side);
+      for (let i = N - 1; i >= 0; i--) wx.lineTo(P[i][0] - nx[i] * wb[i] * C.side, P[i][1] - ny[i] * wb[i] * C.side);
+      wx.closePath(); wx.fill();
+    };
+    // the lifted lip of torn paper, casting a thin shadow
+    wx.save();
+    wx.shadowColor = 'rgba(0,0,0,0.55)'; wx.shadowBlur = 2.5; wx.shadowOffsetX = 0.9; wx.shadowOffsetY = 1.3;
+    wx.fillStyle = 'rgb(236,236,236)'; poly(ha, hb);
+    wx.restore();
+    // loose fibres along the lifted edge
+    wx.strokeStyle = 'rgba(255,255,255,0.85)'; wx.lineWidth = 0.6; wx.beginPath();
+    for (let i = 1; i < N - 1; i++) if (Math.random() < 0.7) {
+      const ex = P[i][0] + nx[i] * ha[i] * C.side, ey = P[i][1] + ny[i] * ha[i] * C.side, fl = rnd(0.8, 2.8) * (ha[i] / (C.w + 2.6));
+      wx.moveTo(ex, ey); wx.lineTo(ex + nx[i] * fl * C.side + gauss() * 1.2, ey + ny[i] * fl * C.side + gauss() * 1.2);
+    }
+    wx.stroke();
+    // the gap itself
+    wx.fillStyle = 'rgb(0,0,0)'; poly(hw, hw);
   }
   function paintCrease(c) { for (const L of c) paintLine(L); }
   function syncCreases() {
@@ -319,7 +319,7 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
       if (c > 0 && checkpoints[c]) { wx.globalCompositeOperation = 'copy'; wx.drawImage(checkpoints[c], 0, 0); wx.globalCompositeOperation = 'source-over'; drawn = c * CHECK; }
       else { blank(); drawn = 0; checkpoints.length = 0; }
     }
-    let budget = 10;                                 // at most ten new creases per frame; the rest follow next frame
+    let budget = 6;                                  // at most six new cracks per frame; the rest follow next frame
     while (drawn < creases.length) {
       if (budget-- <= 0) { requestDraw(); break; }
       paintCrease(creases[drawn]); drawn++;
@@ -339,7 +339,7 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
     while (travel > nextAt && creases.length < MAX_CREASES) {
       travel -= nextAt;
       creases.push(makeCrease(u, v, dir, creases.length)); added = true;
-      nextAt = 6 - Math.log(1 - Math.random() * 0.98) * 16;
+      nextAt = 18 - Math.log(1 - Math.random() * 0.98) * 34;
     }
     if (creases.length >= MAX_CREASES) travel = 0;
     if (added) lightRow('crumple');
@@ -350,7 +350,7 @@ kbd { background: #24221F; color: var(--ink); border-color: #5A5650; border-radi
     ctx.save();
     ctx.beginPath(); ctx.rect(PAPER.l * W, PAPER.t * H, (PAPER.r - PAPER.l) * W, (PAPER.b - PAPER.t) * H); ctx.clip();
     ctx.globalCompositeOperation = 'hard-light';
-    ctx.globalAlpha = 0.6;
+    ctx.globalAlpha = 0.92;
     ctx.drawImage(wc, 0, 0, W, H);
     ctx.restore();
   }
